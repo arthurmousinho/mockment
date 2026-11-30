@@ -8,6 +8,8 @@ import {
   PaymentMethod,
 } from "../../../generated/prisma/enums.ts";
 
+// Base
+
 export const checkoutSchema = z.object({
   id: z.string(),
   status: z.enum(CheckoutStatus),
@@ -23,6 +25,16 @@ export const checkoutSchema = z.object({
   completedAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
 });
+
+export const checkoutItemSchema = z.object({
+  id: z.string(),
+  checkoutId: z.string(),
+  productId: z.string(),
+  quantity: z.number().int(),
+  unitAmountInCents: z.number().int(),
+});
+
+// Inputs
 
 const checkoutOptions = {
   successUrl: z.url({ message: "Invalid success URL." }).max(191).optional(),
@@ -73,41 +85,23 @@ export const createCheckoutSchema = z.union([
   createProductsCheckoutSchema.meta({ title: "Products checkout" }),
 ]);
 
-export type CreateStandaloneCheckoutInput = z.infer<
-  typeof createStandaloneCheckoutSchema
->;
-export type CreateSubscriptionCheckoutInput = z.infer<
-  typeof createSubscriptionCheckoutSchema
->;
-export type CreateProductsCheckoutInput = z.infer<
-  typeof createProductsCheckoutSchema
->;
+export const completeCheckoutSchema = z.object({
+  method: z.enum(PaymentMethod, { message: "Invalid payment method." }),
+  outcome: z.enum(["APPROVED", "DECLINED"], { message: "Invalid outcome." }),
+});
 
-export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
+// Queries & Params
+
+export const checkoutListSchema = searchablePaginationSchema;
+
+// Responses
 
 export const createCheckoutResponseSchema = checkoutSchema.safeExtend({
   link: z.url(),
 });
 
-export const checkoutListSchema = searchablePaginationSchema;
-export type CheckoutListInput = z.infer<typeof checkoutListSchema>;
-
-export const completeCheckoutSchema = z.object({
-  method: z.enum(PaymentMethod, { message: "Invalid payment method." }),
-  outcome: z.enum(["APPROVED", "DECLINED"], { message: "Invalid outcome." }),
-});
-export type CompleteCheckoutInput = z.infer<typeof completeCheckoutSchema>;
-
 export const findAllCheckoutsSchema = checkoutSchema.safeExtend({
   link: z.url(),
-});
-
-export const checkoutItemSchema = z.object({
-  id: z.string(),
-  checkoutId: z.string(),
-  productId: z.string(),
-  quantity: z.number().int(),
-  unitAmountInCents: z.number().int(),
 });
 
 export const checkoutSessionSchema = checkoutSchema.safeExtend({
@@ -131,3 +125,23 @@ export const detailedCheckoutSchema = checkoutSchema.safeExtend({
 });
 
 export const completeCheckoutResponseSchema = checkoutSchema;
+
+// Types
+
+export type CreateStandaloneCheckoutInput = z.infer<
+  typeof createStandaloneCheckoutSchema
+>;
+
+export type CreateSubscriptionCheckoutInput = z.infer<
+  typeof createSubscriptionCheckoutSchema
+>;
+
+export type CreateProductsCheckoutInput = z.infer<
+  typeof createProductsCheckoutSchema
+>;
+
+export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
+
+export type CheckoutListInput = z.infer<typeof checkoutListSchema>;
+
+export type CompleteCheckoutInput = z.infer<typeof completeCheckoutSchema>;

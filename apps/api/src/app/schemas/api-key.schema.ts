@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { searchablePaginationSchema } from "../../common/search.schema.ts";
 
-export const apiKeyListSchema = searchablePaginationSchema;
-export type ApiKeyListInput = z.infer<typeof apiKeyListSchema>;
+// Inputs
 
 export const createApiKeySchema = z.object({
   name: z
@@ -12,7 +11,11 @@ export const createApiKeySchema = z.object({
     .max(100, "Name must be at most 100 characters long."),
 });
 
-export type CreateApiKeyInput = z.infer<typeof createApiKeySchema>;
+// Queries & Params
+
+export const apiKeyListSchema = searchablePaginationSchema;
+
+// Responses
 
 export const findAllApiKeysSchema = z.object({
   id: z.string(),
@@ -22,18 +25,24 @@ export const findAllApiKeysSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-export type FindAllApiKeysOutput = z.infer<typeof findAllApiKeysSchema>;
-
 export const createApiKeyResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
   rawKey: z.string(),
 });
 
-export type CreateApiKeyOutput = z.infer<typeof createApiKeyResponseSchema>;
-
 export const rotateApiKeyResponseSchema = z.object({
   rawKey: z.string(),
 });
+
+// Types
+
+export type ApiKeyListInput = z.infer<typeof apiKeyListSchema>;
+
+export type CreateApiKeyInput = z.infer<typeof createApiKeySchema>;
+
+export type FindAllApiKeysOutput = z.infer<typeof findAllApiKeysSchema>;
+
+export type CreateApiKeyOutput = z.infer<typeof createApiKeyResponseSchema>;
 
 export type RotateApiKeyOutput = z.infer<typeof rotateApiKeyResponseSchema>;

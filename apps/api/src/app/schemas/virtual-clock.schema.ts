@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// Inputs
+
 export const advanceVirtualClockSchema = z.object({
   minutes: z.number({ message: "Value must be a number." }).optional(),
   hours: z.number({ message: "Value must be a number." }).optional(),
@@ -9,19 +11,13 @@ export const advanceVirtualClockSchema = z.object({
   years: z.number({ message: "Value must be a number." }).optional(),
 });
 
-export type AdvanceVirtualClockInput = z.infer<
-  typeof advanceVirtualClockSchema
->;
-
 export const currentVirtualDateTimeSchema = z.object({
   currentDateTime: z.iso.datetime({
     message: "Value must be a valid date and time.",
   }),
 });
 
-export type CurrentVirtualDateTimeInput = z.infer<
-  typeof currentVirtualDateTimeSchema
->;
+// Responses
 
 export const setVirtualClockResponseSchema = z.object({
   id: z.string().default("default"),
@@ -31,3 +27,13 @@ export const setVirtualClockResponseSchema = z.object({
   processedSubscriptions: z.number().int().positive(),
   paymentsCreated: z.number().int().positive(),
 });
+
+// Types
+
+export type AdvanceVirtualClockInput = z.infer<
+  typeof advanceVirtualClockSchema
+>;
+
+export type CurrentVirtualDateTimeInput = z.infer<
+  typeof currentVirtualDateTimeSchema
+>;
