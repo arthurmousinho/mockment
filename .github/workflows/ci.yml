@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Runs CI every Monday at 06:00 UTC
 
 permissions:
   contents: read
@@ -49,6 +51,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Audit dependencies
+        run: pnpm audit --audit-level=high
 
       - name: Generate Prisma Client
         run: pnpm --filter @mockment/api exec prisma generate
