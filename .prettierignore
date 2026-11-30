@@ -1,0 +1,9 @@
+**/node_modules/
+**/dist/
+**/build/
+**/generated/
+**/coverage/
+.pnpm-store/
+apps/api/storage/
+pnpm-lock.yaml
+*.tsbuildinfo
