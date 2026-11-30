@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { Badge } from "@/components/ui/badge";
 import type { SubscriptionInterval } from "@/http/subscription-http";
 import { cn } from "@/lib/utils";

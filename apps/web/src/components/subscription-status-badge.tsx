@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { Badge } from "@/components/ui/badge";
 import type { SubscriptionStatus } from "@/http/subscription-http";
 
