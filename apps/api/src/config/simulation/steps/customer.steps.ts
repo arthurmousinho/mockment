@@ -9,7 +9,12 @@ export const createCustomerStep = {
     { name: "email", label: "Email", type: "string", required: true },
     { name: "phone", label: "Phone", type: "string", required: true },
     { name: "document", label: "Document", type: "string", required: true },
-    { name: "externalId", label: "External ID", type: "string", required: true },
+    {
+      name: "externalId",
+      label: "External ID",
+      type: "string",
+      required: true,
+    },
   ],
   output: [
     { name: "id", type: "string" },
@@ -52,7 +57,12 @@ export const updateCustomerStep = {
     { name: "email", label: "Email", type: "string", required: false },
     { name: "phone", label: "Phone", type: "string", required: false },
     { name: "document", label: "Document", type: "string", required: false },
-    { name: "externalId", label: "External ID", type: "string", required: false },
+    {
+      name: "externalId",
+      label: "External ID",
+      type: "string",
+      required: false,
+    },
   ],
   output: [
     { name: "id", type: "string" },

@@ -43,13 +43,26 @@ const INVOICE_STATUS_CONFIG: Record<
   },
 };
 
-export function InvoiceStatusBadge({ status, className }: InvoiceStatusBadgeProps) {
-  const { label, icon: Icon, className: statusClassName } =
-    INVOICE_STATUS_CONFIG[status];
+export function InvoiceStatusBadge({
+  status,
+  className,
+}: InvoiceStatusBadgeProps) {
+  const {
+    label,
+    icon: Icon,
+    className: statusClassName,
+  } = INVOICE_STATUS_CONFIG[status];
 
   return (
-    <Badge variant="outline" className={cn("gap-1", statusClassName, className)}>
-      <Icon size={14} weight="bold" className={cn(status === "PROCESSING" && "animate-spin")} />
+    <Badge
+      variant="outline"
+      className={cn("gap-1", statusClassName, className)}
+    >
+      <Icon
+        size={14}
+        weight="bold"
+        className={cn(status === "PROCESSING" && "animate-spin")}
+      />
       {label}
     </Badge>
   );

@@ -23,21 +23,36 @@ export const webhookEndpointDocs = {
     params: idParamsSchema,
     response: {
       200: {
-        description: "The test result, including unsuccessful delivery attempts.",
+        description:
+          "The test result, including unsuccessful delivery attempts.",
         content: {
-          "application/json": { schema: openApiSchema(webhookTestResponseSchema) },
+          "application/json": {
+            schema: openApiSchema(webhookTestResponseSchema),
+          },
         },
       },
       400: {
         description: "The webhook endpoint is disabled.",
         content: {
-          "application/json": { schema: httpErrorSchema({ error: "BAD_REQUEST", code: 400, message: "Webhook endpoint with ID {id} is disabled." }) },
+          "application/json": {
+            schema: httpErrorSchema({
+              error: "BAD_REQUEST",
+              code: 400,
+              message: "Webhook endpoint with ID {id} is disabled.",
+            }),
+          },
         },
       },
       404: {
         description: "The webhook endpoint was not found.",
         content: {
-          "application/json": { schema: httpErrorSchema({ error: "NOT_FOUND", code: 404, message: "Webhook endpoint with ID {id} was not found." }) },
+          "application/json": {
+            schema: httpErrorSchema({
+              error: "NOT_FOUND",
+              code: 404,
+              message: "Webhook endpoint with ID {id} was not found.",
+            }),
+          },
         },
       },
     },
@@ -49,9 +64,14 @@ export const webhookEndpointDocs = {
     params: idParamsSchema,
     body: openApiSchema(toggleWebhookEndpointSchema),
     response: {
-      200: { description: "The updated endpoint.", content: {
-        "application/json": { schema: openApiSchema(findAllWebhookEndpointsSchema) },
-      } },
+      200: {
+        description: "The updated endpoint.",
+        content: {
+          "application/json": {
+            schema: openApiSchema(findAllWebhookEndpointsSchema),
+          },
+        },
+      },
     },
   },
   findAll: {

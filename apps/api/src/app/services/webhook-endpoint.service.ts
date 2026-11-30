@@ -6,7 +6,6 @@ import type {
 } from "../schemas/webhook.schema.ts";
 import { prismaSingleton } from "../../config/prisma.ts";
 import {
-  BadRequestError,
   NotFoundError,
   UnprocessableEntityError,
 } from "../../common/http-error.ts";

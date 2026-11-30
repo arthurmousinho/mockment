@@ -1,6 +1,4 @@
 import { EventEmitter } from "node:events";
-import type { FastifyInstance } from "fastify";
-import { env } from "./env.ts";
 
 export const eventEmitterSingleton = new EventEmitter();
 

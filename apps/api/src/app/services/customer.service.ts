@@ -1,4 +1,3 @@
-import { Prisma } from "../../../generated/prisma/client.ts";
 import { ConflictError, NotFoundError } from "../../common/http-error.ts";
 import {
   buildPaginatedResponse,

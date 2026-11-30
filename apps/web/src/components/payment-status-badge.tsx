@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { Badge } from "@/components/ui/badge";
 import type { PaymentStatus } from "@/http/payments-http";
 import { cn } from "@/lib/utils";

@@ -154,7 +154,7 @@ pnpm dev
 | Service           | URL                                  |
 | ----------------- | ------------------------------------ |
 | REST API          | http://localhost:8080/api/v1         |
-| API Doc (Swagger) | http://localhost:8080/api/v1/docs     |
+| API Doc (Swagger) | http://localhost:8080/api/v1/docs    |
 | API Doc (Scalar)  | http://localhost:4200/scalar-api-doc |
 | Web Dashboard     | http://localhost:4200                |
 

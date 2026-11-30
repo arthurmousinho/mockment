@@ -23,7 +23,8 @@ export function EventDetailsPage() {
     refetch,
   } = GetEventDetailsRequest(id);
 
-  if (isPending) return <DetailPageSkeleton label="event details" sections={2} />;
+  if (isPending)
+    return <DetailPageSkeleton label="event details" sections={2} />;
 
   if (error instanceof HTTPError && error.response.status === 404 && !event) {
     return <Navigate to="/404" replace />;
