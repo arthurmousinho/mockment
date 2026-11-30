@@ -38,7 +38,10 @@ export type Step = {
   input: StepInputField[];
   output: StepOuputField[];
   executor: StepHTTPExecutor | StepWaitExecutor;
-  migrateInput?: (input: Record<string, unknown>, connections: StepConnection[]) => {
+  migrateInput?: (
+    input: Record<string, unknown>,
+    connections: StepConnection[],
+  ) => {
     input: Record<string, unknown>;
     connections: StepConnection[];
   };
