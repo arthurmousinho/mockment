@@ -20,7 +20,7 @@ import type {
   PaymentListInput,
 } from "../schemas/payment.schema.ts";
 import { customerService } from "./customer.service.ts";
-import { buildCheckoutLink, checkoutService } from "./checkout.service.ts";
+import { buildCheckoutLink } from "./checkout.service.ts";
 import { eventService } from "./event.service.ts";
 import { buildPaymentSearchFilter } from "../filters/payment.filters.ts";
 

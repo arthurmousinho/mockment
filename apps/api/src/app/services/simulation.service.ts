@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { executeSimulation } from "../../config/simulation/executor.ts";
 import { Prisma } from "../../../generated/prisma/client.ts";
-import { ConflictError, NotFoundError } from "../../common/http-error.ts";
+import { NotFoundError } from "../../common/http-error.ts";
 import type { PaginationInput } from "../../common/pagination.schema.ts";
 import { prismaSingleton } from "../../config/prisma.ts";
 import {
