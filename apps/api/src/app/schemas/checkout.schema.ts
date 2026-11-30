@@ -8,6 +8,8 @@ import {
   PaymentMethod,
 } from "../../../generated/prisma/enums.ts";
 
+// Base
+
 export const checkoutSchema = z.object({
   id: z.string(),
   status: z.enum(CheckoutStatus),
@@ -24,9 +26,25 @@ export const checkoutSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
+export const checkoutItemSchema = z.object({
+  id: z.string(),
+  checkoutId: z.string(),
+  productId: z.string(),
+  quantity: z.number().int(),
+  unitAmountInCents: z.number().int(),
+});
+
+// Inputs
+
 const checkoutOptions = {
-  successUrl: z.url({ message: "Invalid success URL." }).max(191).optional(),
-  cancelUrl: z.url({ message: "Invalid cancel URL." }).max(191).optional(),
+  successUrl: z
+    .url({ message: "Invalid success URL." })
+    .max(191, { message: "Success URL must be at most 191 characters long." })
+    .optional(),
+  cancelUrl: z
+    .url({ message: "Invalid cancel URL." })
+    .max(191, { message: "Cancel URL must be at most 191 characters long." })
+    .optional(),
   expiresAt: z.iso
     .datetime({ offset: true, message: "Invalid expiration date." })
     .optional(),
@@ -40,30 +58,68 @@ export const createStandaloneCheckoutSchema = z.strictObject({
     .max(2147483647, { message: "Amount must fit in a 32-bit integer." }),
   currency: z.enum(PaymentCurrency, { message: "Invalid currency." }),
   allowedMethods: z
-    .array(z.enum(PaymentMethod, { message: "Invalid payment method." }))
+    .array(z.enum(PaymentMethod, { message: "Invalid payment method." }), {
+      message: "Allowed methods must be a list.",
+    })
     .min(1, { message: "At least one payment method is required." }),
-  customerId: z.string().trim().min(1).max(191).optional(),
+  customerId: z
+    .string({ message: "Customer ID must be a string." })
+    .trim()
+    .min(1, { message: "Customer ID must be at least 1 character long." })
+    .max(191, { message: "Customer ID must be at most 191 characters long." })
+    .optional(),
   ...checkoutOptions,
 });
 
 export const createSubscriptionCheckoutSchema = z.strictObject({
-  subscriptionId: z.string().trim().min(1).max(191),
+  subscriptionId: z
+    .string({ message: "Subscription ID must be a string." })
+    .trim()
+    .min(1, { message: "Subscription ID must be at least 1 character long." })
+    .max(191, {
+      message: "Subscription ID must be at most 191 characters long.",
+    }),
   ...checkoutOptions,
 });
 
 export const createProductsCheckoutSchema = z.strictObject({
   products: z
     .array(
-      z.strictObject({
-        productId: z.string().trim().min(1).max(191),
-        quantity: z.number().int().positive().max(2147483647),
-      }),
+      z.strictObject(
+        {
+          productId: z
+            .string({ message: "Product ID must be a string." })
+            .trim()
+            .min(1, {
+              message: "Product ID must be at least 1 character long.",
+            })
+            .max(191, {
+              message: "Product ID must be at most 191 characters long.",
+            }),
+          quantity: z
+            .number({ message: "Quantity must be a number." })
+            .int({ message: "Quantity must be an integer." })
+            .positive({ message: "Quantity must be greater than zero." })
+            .max(2147483647, {
+              message: "Quantity must fit in a 32-bit integer.",
+            }),
+        },
+        { message: "Product must be an object." },
+      ),
+      { message: "Products must be a list." },
     )
-    .min(1),
+    .min(1, { message: "At least one product is required." }),
   allowedMethods: z
-    .array(z.enum(PaymentMethod, { message: "Invalid payment method." }))
+    .array(z.enum(PaymentMethod, { message: "Invalid payment method." }), {
+      message: "Allowed methods must be a list.",
+    })
     .min(1, { message: "At least one payment method is required." }),
-  customerId: z.string().trim().min(1).max(191).optional(),
+  customerId: z
+    .string({ message: "Customer ID must be a string." })
+    .trim()
+    .min(1, { message: "Customer ID must be at least 1 character long." })
+    .max(191, { message: "Customer ID must be at most 191 characters long." })
+    .optional(),
   ...checkoutOptions,
 });
 
@@ -73,41 +129,23 @@ export const createCheckoutSchema = z.union([
   createProductsCheckoutSchema.meta({ title: "Products checkout" }),
 ]);
 
-export type CreateStandaloneCheckoutInput = z.infer<
-  typeof createStandaloneCheckoutSchema
->;
-export type CreateSubscriptionCheckoutInput = z.infer<
-  typeof createSubscriptionCheckoutSchema
->;
-export type CreateProductsCheckoutInput = z.infer<
-  typeof createProductsCheckoutSchema
->;
+export const completeCheckoutSchema = z.object({
+  method: z.enum(PaymentMethod, { message: "Invalid payment method." }),
+  outcome: z.enum(["APPROVED", "DECLINED"], { message: "Invalid outcome." }),
+});
 
-export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
+// Queries & Params
+
+export const checkoutListSchema = searchablePaginationSchema;
+
+// Responses
 
 export const createCheckoutResponseSchema = checkoutSchema.safeExtend({
   link: z.url(),
 });
 
-export const checkoutListSchema = searchablePaginationSchema;
-export type CheckoutListInput = z.infer<typeof checkoutListSchema>;
-
-export const completeCheckoutSchema = z.object({
-  method: z.enum(PaymentMethod, { message: "Invalid payment method." }),
-  outcome: z.enum(["APPROVED", "DECLINED"], { message: "Invalid outcome." }),
-});
-export type CompleteCheckoutInput = z.infer<typeof completeCheckoutSchema>;
-
 export const findAllCheckoutsSchema = checkoutSchema.safeExtend({
   link: z.url(),
-});
-
-export const checkoutItemSchema = z.object({
-  id: z.string(),
-  checkoutId: z.string(),
-  productId: z.string(),
-  quantity: z.number().int(),
-  unitAmountInCents: z.number().int(),
 });
 
 export const checkoutSessionSchema = checkoutSchema.safeExtend({
@@ -131,3 +169,23 @@ export const detailedCheckoutSchema = checkoutSchema.safeExtend({
 });
 
 export const completeCheckoutResponseSchema = checkoutSchema;
+
+// Types
+
+export type CreateStandaloneCheckoutInput = z.infer<
+  typeof createStandaloneCheckoutSchema
+>;
+
+export type CreateSubscriptionCheckoutInput = z.infer<
+  typeof createSubscriptionCheckoutSchema
+>;
+
+export type CreateProductsCheckoutInput = z.infer<
+  typeof createProductsCheckoutSchema
+>;
+
+export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
+
+export type CheckoutListInput = z.infer<typeof checkoutListSchema>;
+
+export type CompleteCheckoutInput = z.infer<typeof completeCheckoutSchema>;

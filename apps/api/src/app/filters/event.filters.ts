@@ -5,8 +5,7 @@ import { buildSearchFilter } from "../../common/search.ts";
 export function buildEventSearchFilter(search?: string): EventWhereInput {
   return buildSearchFilter<EventWhereInput>(search, [
     (term) => ({ id: { contains: term } }),
-    (term) => ({ paymentId: { contains: term } }),
-    (term) => ({ subscriptionId: { contains: term } }),
+    (term) => ({ resourceId: { contains: term } }),
     (term) => ({
       type: {
         in: Object.values(EventType).filter((type) =>

@@ -6,23 +6,7 @@ import {
   PaymentCurrency,
 } from "../../../generated/prisma/enums.ts";
 
-export const invoiceListSchema = searchablePaginationSchema;
-export type InvoiceListInput = z.infer<typeof invoiceListSchema>;
-
-export const createInvoiceSchema = z.object({
-  paymentId: z.string().trim().min(1).max(191),
-  customerId: z.string().trim().min(1).max(191),
-});
-
-export type CreateInvoiceInput = z.infer<typeof createInvoiceSchema>;
-
-export const updateInvoiceSchema = z
-  .object({
-    customerId: z.string().trim().min(1).max(191),
-  })
-  .strict();
-
-export type UpdateInvoiceInput = z.infer<typeof updateInvoiceSchema>;
+// Base
 
 export const invoiceSchema = z.object({
   id: z.string(),
@@ -36,6 +20,39 @@ export const invoiceSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
+// Inputs
+
+export const createInvoiceSchema = z.object({
+  paymentId: z
+    .string({ message: "Payment ID must be a string." })
+    .trim()
+    .min(1, { message: "Payment ID must be at least 1 character long." })
+    .max(191, { message: "Payment ID must be at most 191 characters long." }),
+  customerId: z
+    .string({ message: "Customer ID must be a string." })
+    .trim()
+    .min(1, { message: "Customer ID must be at least 1 character long." })
+    .max(191, { message: "Customer ID must be at most 191 characters long." }),
+});
+
+export const updateInvoiceSchema = z
+  .object({
+    customerId: z
+      .string({ message: "Customer ID must be a string." })
+      .trim()
+      .min(1, { message: "Customer ID must be at least 1 character long." })
+      .max(191, {
+        message: "Customer ID must be at most 191 characters long.",
+      }),
+  })
+  .strict();
+
+// Queries & Params
+
+export const invoiceListSchema = searchablePaginationSchema;
+
+// Responses
+
 export const detailedInvoiceSchema = invoiceSchema.safeExtend({
   events: z.array(
     z.object({
@@ -45,3 +62,11 @@ export const detailedInvoiceSchema = invoiceSchema.safeExtend({
     }),
   ),
 });
+
+// Types
+
+export type InvoiceListInput = z.infer<typeof invoiceListSchema>;
+
+export type CreateInvoiceInput = z.infer<typeof createInvoiceSchema>;
+
+export type UpdateInvoiceInput = z.infer<typeof updateInvoiceSchema>;

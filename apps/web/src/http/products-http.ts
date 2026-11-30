@@ -57,8 +57,8 @@ export function GetProductDetailsRequest(id: string) {
 
 type CreateProductRequestData = Omit<
   Product,
-  "id" | "enabled" | "createdAt" | "updatedAt"
->;
+  "id" | "enabled" | "createdAt" | "updatedAt" | "description"
+> & { description?: string };
 
 export function CreateProductRequest() {
   return useMutation({

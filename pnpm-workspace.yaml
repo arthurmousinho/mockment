@@ -1,2 +1,51 @@
 packages:
   - apps/*
+
+# Runtime compatibility
+
+# Enforce Node.js engine compatibility
+engineStrict: true
+
+# Dependency resolution
+
+# Fail installation on peer dependency conflicts
+strictPeerDependencies: true
+
+# Require explicit declaration of missing peer dependencies
+autoInstallPeers: false
+
+# Save exact dependency versions
+saveExact: true
+
+# Use isolated dependency resolution
+nodeLinker: isolated
+
+# Prevent unnecessary dependency hoisting
+hoist: false
+
+# Dependency integrity
+
+# Verify the integrity of stored packages
+verifyStoreIntegrity: true
+
+# Supply chain security
+
+# Require packages to be at least 72 hours old
+minimumReleaseAge: 4320
+
+# Fail when no version satisfies the minimum release age
+minimumReleaseAgeStrict: true
+
+# Reject packages with downgraded trust evidence
+trustPolicy: no-downgrade
+
+# Block exotic sources for transitive dependencies
+blockExoticSubdeps: true
+
+# Build script security
+
+# Fail when dependency build scripts are not approved
+strictDepBuilds: true
+
+# Require explicit approval of dependency build scripts
+allowBuilds: {}

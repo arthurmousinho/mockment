@@ -1,40 +1,13 @@
 import { z } from "zod";
-import { searchablePaginationSchema } from "../../common/search.schema.ts";
 import {
   EventType,
   PaymentCurrency,
   PaymentMethod,
   PaymentStatus,
 } from "../../../generated/prisma/enums.ts";
+import { searchablePaginationSchema } from "../../common/search.schema.ts";
 
-export const paymentListSchema = searchablePaginationSchema;
-export const paymentMetricsParamsSchema = z.object({
-  currency: z.enum(PaymentCurrency),
-});
-export const paymentMetricsSchema = z.object({
-  requestedAt: z.iso.datetime(),
-  countByStatus: z.record(z.enum(PaymentStatus), z.number()),
-  countByMethod: z.record(z.enum(PaymentMethod), z.number()),
-  totalPaymentVolume: z.number(),
-  approvedVolume: z.number(),
-  approvalRate: z.number(),
-  totalTransactions: z.number(),
-  averageTicket: z.number(),
-  refundedVolume: z.number(),
-  hourlyReport: z.array(
-    z.object({
-      hour: z.iso.datetime(),
-      statuses: z.record(
-        z.enum(PaymentStatus),
-        z.object({
-          count: z.number(),
-          volume: z.number(),
-        }),
-      ),
-    }),
-  ),
-});
-export type PaymentListInput = z.infer<typeof paymentListSchema>;
+// Base
 
 export const paymentSchema = z.object({
   id: z.string(),
@@ -49,6 +22,8 @@ export const paymentSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
+
+// Inputs
 
 export const createPaymentSchema = z.object({
   amountInCents: z.coerce
@@ -84,7 +59,14 @@ export const createPaymentSchema = z.object({
     .optional(),
 });
 
-export type CreatePaymentInput = z.infer<typeof createPaymentSchema>;
+// Queries & Params
+export const paymentListSchema = searchablePaginationSchema;
+
+export const paymentMetricsParamsSchema = z.object({
+  currency: z.enum(PaymentCurrency),
+});
+
+// Responses
 
 export const detailedPaymentSchema = paymentSchema.safeExtend({
   checkoutId: z.string().nullable(),
@@ -97,3 +79,34 @@ export const detailedPaymentSchema = paymentSchema.safeExtend({
     }),
   ),
 });
+
+// Metrics
+
+export const paymentMetricsSchema = z.object({
+  requestedAt: z.iso.datetime(),
+  countByStatus: z.record(z.enum(PaymentStatus), z.number()),
+  countByMethod: z.record(z.enum(PaymentMethod), z.number()),
+  totalPaymentVolume: z.number(),
+  approvedVolume: z.number(),
+  approvalRate: z.number(),
+  totalTransactions: z.number(),
+  averageTicket: z.number(),
+  refundedVolume: z.number(),
+  hourlyReport: z.array(
+    z.object({
+      hour: z.iso.datetime(),
+      statuses: z.record(
+        z.enum(PaymentStatus),
+        z.object({
+          count: z.number(),
+          volume: z.number(),
+        }),
+      ),
+    }),
+  ),
+});
+
+// Types
+
+export type PaymentListInput = z.infer<typeof paymentListSchema>;
+export type CreatePaymentInput = z.infer<typeof createPaymentSchema>;

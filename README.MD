@@ -1,4 +1,4 @@
-![Banner](./.github/banner.png)
+![Banner](./.github/assets/banner.png)
 
 # Mockment
 
@@ -18,22 +18,22 @@ At its current stage, Mockment is primarily a proof of concept. The architecture
 
 <p align="left">
   <a href="#motivation">
-    <img src="./.github/motivation-button.png" alt="Motivation" width="260">
+    <img src="./.github/assets/motivation-button.png" alt="Motivation" width="260">
   </a>
   <a href="#project-status">
-    <img src="./.github/project-status-button.png" alt="Project Status" width="260">
+    <img src="./.github/assets/project-status-button.png" alt="Project Status" width="260">
   </a>
   <a href="#tech-stack">
-    <img src="./.github/tech-stack-button.png" alt="Tech Stack" width="260">
+    <img src="./.github/assets/tech-stack-button.png" alt="Tech Stack" width="260">
   </a>
   <a href="#architecture">
-    <img src="./.github/architecture-button.png" alt="Architecture" width="260">
+    <img src="./.github/assets/architecture-button.png" alt="Architecture" width="260">
   </a>
   <a href="#installation">
-    <img src="./.github/installation-button.png" alt="Installation" width="260">
+    <img src="./.github/assets/installation-button.png" alt="Installation" width="260">
   </a>
   <a href="#quick-start">
-    <img src="./.github/quick-start-button.png" alt="Quick Start" width="260">
+    <img src="./.github/assets/quick-start-button.png" alt="Quick Start" width="260">
   </a>
 </p>
 
@@ -76,7 +76,7 @@ The contribution model may change in the future as the project reaches a more ma
 
 ## Architecture
 
-![Architecture](./.github/architecture.png)
+![Architecture](./.github/assets/architecture.png)
 
 Mockment is designed to fit into your existing application like a real payment provider. Instead of communicating with Stripe, Mercado Pago, Adyen, or another external gateway, your backend sends payment requests to a local Mockment instance.
 
@@ -92,7 +92,7 @@ Once dependencies and the database image are available locally, developers can e
 
 ## Tech Stack
 
-![mockment-banner](./.github/tech-stack.png)
+![mockment-banner](./.github/assets/tech-stack.png)
 
 | Technology       | Why it's used                                                                                                           |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |

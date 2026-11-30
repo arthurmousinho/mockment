@@ -60,7 +60,9 @@ export function ProductFormDialog({
     CreateProductRequest();
   const { mutate: updateRequest, isPending: isUpdating } =
     UpdateProductRequest();
+
   const isPending = isCreating || isUpdating;
+
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productSchema),
     defaultValues: {

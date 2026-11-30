@@ -8,18 +8,7 @@ import {
   SubscriptionStatus,
 } from "../../../generated/prisma/enums.ts";
 
-export const subscriptionListSchema = searchablePaginationSchema;
-export const subscriptionMetricsParamsSchema = z.object({
-  currency: z.enum(PaymentCurrency),
-});
-export const subscriptionMetricsSchema = z.object({
-  totalSubscriptions: z.number(),
-  countByStatus: z.record(z.enum(SubscriptionStatus), z.number()),
-  churnRate: z.number(),
-  mrr: z.number(),
-  arr: z.number(),
-});
-export type SubscriptionListInput = z.infer<typeof subscriptionListSchema>;
+// Base
 
 export const subscriptionSchema = z.object({
   id: z.string(),
@@ -36,8 +25,14 @@ export const subscriptionSchema = z.object({
   nextBillingAt: z.iso.datetime().nullable(),
 });
 
+// Inputs
+
 export const createSubscriptionSchema = z.object({
-  customerId: z.string().trim().min(1).max(191),
+  customerId: z
+    .string({ message: "Customer ID must be a string." })
+    .trim()
+    .min(1, { message: "Customer ID must be at least 1 character long." })
+    .max(191, { message: "Customer ID must be at most 191 characters long." }),
   amountInCents: z.coerce
     .number({ error: "Amount must be a number." })
     .int({ error: "Amount must be an integer." })
@@ -56,8 +51,6 @@ export const createSubscriptionSchema = z.object({
     .positive({ error: "Interval count must be greater than zero." })
     .default(1),
 });
-
-export type CreateSubscriptionInput = z.infer<typeof createSubscriptionSchema>;
 
 export const updateSubscriptionSchema = z.object({
   intervalCount: z.coerce
@@ -84,7 +77,15 @@ export const updateSubscriptionSchema = z.object({
     .optional(),
 });
 
-export type UpdateSubscriptionInput = z.infer<typeof updateSubscriptionSchema>;
+// Queries & Params
+
+export const subscriptionListSchema = searchablePaginationSchema;
+
+export const subscriptionMetricsParamsSchema = z.object({
+  currency: z.enum(PaymentCurrency),
+});
+
+// Responses
 
 export const detailedSubscriptionSchema = subscriptionSchema.safeExtend({
   events: z.array(
@@ -95,3 +96,21 @@ export const detailedSubscriptionSchema = subscriptionSchema.safeExtend({
     }),
   ),
 });
+
+// Metrics
+
+export const subscriptionMetricsSchema = z.object({
+  totalSubscriptions: z.number(),
+  countByStatus: z.record(z.enum(SubscriptionStatus), z.number()),
+  churnRate: z.number(),
+  mrr: z.number(),
+  arr: z.number(),
+});
+
+// Types
+
+export type SubscriptionListInput = z.infer<typeof subscriptionListSchema>;
+
+export type CreateSubscriptionInput = z.infer<typeof createSubscriptionSchema>;
+
+export type UpdateSubscriptionInput = z.infer<typeof updateSubscriptionSchema>;
