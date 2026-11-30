@@ -29,7 +29,7 @@ export const webhookEndpointSchema = z.object({
 // Inputs
 
 const paymentEventsSchema = z
-  .array(z.enum(EventType), {
+  .array(z.enum(EventType, { message: "Invalid event type." }), {
     message: "Events must be a valid list.",
   })
   .min(1, "Select at least one event.")
@@ -52,7 +52,7 @@ export const updateWebhookEndpointSchema = z.object({
 });
 
 export const toggleWebhookEndpointSchema = z.object({
-  enabled: z.boolean(),
+  enabled: z.boolean({ message: "Enabled must be a boolean." }),
 });
 
 // Queries & Params

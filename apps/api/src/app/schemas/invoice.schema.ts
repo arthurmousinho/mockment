@@ -23,13 +23,27 @@ export const invoiceSchema = z.object({
 // Inputs
 
 export const createInvoiceSchema = z.object({
-  paymentId: z.string().trim().min(1).max(191),
-  customerId: z.string().trim().min(1).max(191),
+  paymentId: z
+    .string({ message: "Payment ID must be a string." })
+    .trim()
+    .min(1, { message: "Payment ID must be at least 1 character long." })
+    .max(191, { message: "Payment ID must be at most 191 characters long." }),
+  customerId: z
+    .string({ message: "Customer ID must be a string." })
+    .trim()
+    .min(1, { message: "Customer ID must be at least 1 character long." })
+    .max(191, { message: "Customer ID must be at most 191 characters long." }),
 });
 
 export const updateInvoiceSchema = z
   .object({
-    customerId: z.string().trim().min(1).max(191),
+    customerId: z
+      .string({ message: "Customer ID must be a string." })
+      .trim()
+      .min(1, { message: "Customer ID must be at least 1 character long." })
+      .max(191, {
+        message: "Customer ID must be at most 191 characters long.",
+      }),
   })
   .strict();
 

@@ -4,11 +4,29 @@ import { searchablePaginationSchema } from "../../common/search.schema.ts";
 // Inputs
 
 export const createCustomerSchema = z.object({
-  name: z.string().trim().min(1).max(255),
-  email: z.email().max(255),
-  phone: z.string().trim().min(1).max(255),
-  document: z.string().trim().min(1).max(255),
-  externalId: z.string().trim().min(1).max(255),
+  name: z
+    .string({ message: "Name must be a string." })
+    .trim()
+    .min(1, { message: "Name must be at least 1 character long." })
+    .max(255, { message: "Name must be at most 255 characters long." }),
+  email: z
+    .email({ message: "Invalid email." })
+    .max(255, { message: "Email must be at most 255 characters long." }),
+  phone: z
+    .string({ message: "Phone must be a string." })
+    .trim()
+    .min(1, { message: "Phone must be at least 1 character long." })
+    .max(255, { message: "Phone must be at most 255 characters long." }),
+  document: z
+    .string({ message: "Document must be a string." })
+    .trim()
+    .min(1, { message: "Document must be at least 1 character long." })
+    .max(255, { message: "Document must be at most 255 characters long." }),
+  externalId: z
+    .string({ message: "External ID must be a string." })
+    .trim()
+    .min(1, { message: "External ID must be at least 1 character long." })
+    .max(255, { message: "External ID must be at most 255 characters long." }),
 });
 
 export const updateCustomerSchema = createCustomerSchema

@@ -37,8 +37,14 @@ export const checkoutItemSchema = z.object({
 // Inputs
 
 const checkoutOptions = {
-  successUrl: z.url({ message: "Invalid success URL." }).max(191).optional(),
-  cancelUrl: z.url({ message: "Invalid cancel URL." }).max(191).optional(),
+  successUrl: z
+    .url({ message: "Invalid success URL." })
+    .max(191, { message: "Success URL must be at most 191 characters long." })
+    .optional(),
+  cancelUrl: z
+    .url({ message: "Invalid cancel URL." })
+    .max(191, { message: "Cancel URL must be at most 191 characters long." })
+    .optional(),
   expiresAt: z.iso
     .datetime({ offset: true, message: "Invalid expiration date." })
     .optional(),
@@ -52,30 +58,68 @@ export const createStandaloneCheckoutSchema = z.strictObject({
     .max(2147483647, { message: "Amount must fit in a 32-bit integer." }),
   currency: z.enum(PaymentCurrency, { message: "Invalid currency." }),
   allowedMethods: z
-    .array(z.enum(PaymentMethod, { message: "Invalid payment method." }))
+    .array(z.enum(PaymentMethod, { message: "Invalid payment method." }), {
+      message: "Allowed methods must be a list.",
+    })
     .min(1, { message: "At least one payment method is required." }),
-  customerId: z.string().trim().min(1).max(191).optional(),
+  customerId: z
+    .string({ message: "Customer ID must be a string." })
+    .trim()
+    .min(1, { message: "Customer ID must be at least 1 character long." })
+    .max(191, { message: "Customer ID must be at most 191 characters long." })
+    .optional(),
   ...checkoutOptions,
 });
 
 export const createSubscriptionCheckoutSchema = z.strictObject({
-  subscriptionId: z.string().trim().min(1).max(191),
+  subscriptionId: z
+    .string({ message: "Subscription ID must be a string." })
+    .trim()
+    .min(1, { message: "Subscription ID must be at least 1 character long." })
+    .max(191, {
+      message: "Subscription ID must be at most 191 characters long.",
+    }),
   ...checkoutOptions,
 });
 
 export const createProductsCheckoutSchema = z.strictObject({
   products: z
     .array(
-      z.strictObject({
-        productId: z.string().trim().min(1).max(191),
-        quantity: z.number().int().positive().max(2147483647),
-      }),
+      z.strictObject(
+        {
+          productId: z
+            .string({ message: "Product ID must be a string." })
+            .trim()
+            .min(1, {
+              message: "Product ID must be at least 1 character long.",
+            })
+            .max(191, {
+              message: "Product ID must be at most 191 characters long.",
+            }),
+          quantity: z
+            .number({ message: "Quantity must be a number." })
+            .int({ message: "Quantity must be an integer." })
+            .positive({ message: "Quantity must be greater than zero." })
+            .max(2147483647, {
+              message: "Quantity must fit in a 32-bit integer.",
+            }),
+        },
+        { message: "Product must be an object." },
+      ),
+      { message: "Products must be a list." },
     )
-    .min(1),
+    .min(1, { message: "At least one product is required." }),
   allowedMethods: z
-    .array(z.enum(PaymentMethod, { message: "Invalid payment method." }))
+    .array(z.enum(PaymentMethod, { message: "Invalid payment method." }), {
+      message: "Allowed methods must be a list.",
+    })
     .min(1, { message: "At least one payment method is required." }),
-  customerId: z.string().trim().min(1).max(191).optional(),
+  customerId: z
+    .string({ message: "Customer ID must be a string." })
+    .trim()
+    .min(1, { message: "Customer ID must be at least 1 character long." })
+    .max(191, { message: "Customer ID must be at most 191 characters long." })
+    .optional(),
   ...checkoutOptions,
 });
 
