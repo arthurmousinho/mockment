@@ -21,7 +21,8 @@ export function CustomerDetailsPage() {
     refetch,
   } = GetCustomerDetailsRequest(id);
 
-  if (isPending) return <DetailPageSkeleton label="customer details" sections={2} />;
+  if (isPending)
+    return <DetailPageSkeleton label="customer details" sections={2} />;
 
   if (
     error instanceof HTTPError &&

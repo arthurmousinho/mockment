@@ -22,7 +22,8 @@ export function ProductDetailsPage() {
     refetch,
   } = GetProductDetailsRequest(id);
 
-  if (isPending) return <DetailPageSkeleton label="product details" sections={2} />;
+  if (isPending)
+    return <DetailPageSkeleton label="product details" sections={2} />;
 
   if (error instanceof HTTPError && error.response.status === 404 && !product) {
     return <Navigate to="/404" replace />;
