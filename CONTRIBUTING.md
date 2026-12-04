@@ -2,6 +2,8 @@
 
 First of all, thank you for your interest in Mockment! 💚
 
+Please follow the [Code of Conduct](./CODE_OF_CONDUCT.md) when participating in the project.
+
 Mockment is a **learning and experimentation project** created to explore the concepts, business rules, and engineering challenges involved in payment systems.
 
 The goal is to build a simple, local-first payment gateway simulator that makes it possible to experiment with payment flows, webhooks, subscriptions, checkout, and other concepts without depending on a real payment provider or sandbox environment.
