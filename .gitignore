@@ -20,3 +20,6 @@ pnpm-debug.log*
 .env.test.local
 .env.production.local
 .env.local
+
+# Vitest reports and artifacts
+.vitest/
