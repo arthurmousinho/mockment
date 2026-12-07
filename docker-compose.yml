@@ -23,5 +23,25 @@ services:
       timeout: 5s
       retries: 10
 
+  mysql-test:
+    image: mysql:9.4
+    profiles: ["test"]
+
+    ports:
+      - "127.0.0.1:3307:3306"
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mockment_test
+
+    tmpfs:
+      - /var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   mysql-data:
