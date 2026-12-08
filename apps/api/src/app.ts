@@ -25,6 +25,8 @@ export async function createApp() {
   app.get("/", async () => {
     return {
       message: "Welcome to @mockment/api",
+      env: env.NODE_ENV,
+      database: env.DATABASE_NAME,
       now: new Date().toISOString(),
       status: "ok",
     };

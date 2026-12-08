@@ -21,7 +21,8 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx watch --env-file=.env.test src/server.ts"
   },
   "devDependencies": {
     "@clack/prompts": "^1.9.0",
