@@ -4,39 +4,14 @@ services:
   mysql:
     image: mysql:9.4
     container_name: mockment-mysql
-
     restart: unless-stopped
-
     ports:
       - "3306:3306"
-
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: mockment
-
     volumes:
       - mysql-data:/var/lib/mysql
-
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-proot"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  mysql-test:
-    image: mysql:9.4
-    profiles: ["test"]
-
-    ports:
-      - "127.0.0.1:3307:3306"
-
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: mockment_test
-
-    tmpfs:
-      - /var/lib/mysql
-
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-proot"]
       interval: 5s
@@ -45,3 +20,4 @@ services:
 
 volumes:
   mysql-data:
+    name: mockment_mysql-data

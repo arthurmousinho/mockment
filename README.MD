@@ -138,7 +138,7 @@ pnpm install
 Mockment uses MySQL running inside Docker. Start the required containers before running the application:
 
 ```bash
-docker compose up -d
+docker compose -f infra/dev/compose.yaml up -d
 ```
 
 The example configuration uses the MySQL container on port 3306. Adjust the app environment files if your local setup differs.

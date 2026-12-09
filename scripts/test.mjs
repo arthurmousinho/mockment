@@ -45,8 +45,8 @@ const env = { ...process.env, ...testEnv };
 // Start the isolated test database and wait until it is healthy.
 const code = await run("docker", [
   "compose",
-  "--profile",
-  "test",
+  "-f",
+  "infra/test/compose.yaml",
   "up",
   "-d",
   "--wait",
