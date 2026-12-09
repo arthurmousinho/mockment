@@ -9,7 +9,7 @@ to run and experiment locally;
 
 - `apps/api` contains the API, persistence, and simulation logic.
 - `apps/web` contains the React application.
-- `scripts/` contains workspace development tooling; `docker-compose.yml` provides MySQL.
+- `scripts/` contains workspace development tooling; `infra/` contains the development and test MySQL Compose configurations.
 - `pnpm-workspace.yaml` defines the workspace.
 
 ## Development Principles

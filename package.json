@@ -5,8 +5,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node scripts/test.mjs",
-    "dev": "node scripts/dev.mjs",
+    "test": "node infra/test/setup.mjs && concurrently --kill-others --success command-tests --names api,tests \"pnpm --filter @mockment/api test\" \"node infra/test/wait-for-test-api.mjs && pnpm --filter @mockment/test test\"",
+    "test:up": "node infra/test/setup.mjs && pnpm --filter @mockment/api test",
+    "test:run": "pnpm --filter @mockment/test test",
+    "dev": "node infra/dev/setup.mjs && pnpm --filter @mockment/api --filter web --parallel dev",
     "lint": "eslint apps/api apps/web",
     "lint:fix": "eslint apps/api apps/web --fix",
     "format": "prettier --write .",
@@ -31,6 +33,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -40,6 +43,7 @@
     "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "zx": "^8.8.5"
   }
 }
