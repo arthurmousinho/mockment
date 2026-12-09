@@ -8,7 +8,7 @@ export async function registerSwagger(app: FastifyInstance) {
     openapi: {
       openapi: "3.0.3",
       info: {
-        title: "Mockment API",
+        title: `Mockment API (${env.API_VERSION} ${env.NODE_ENV})`,
         description:
           "Mockment is a local-first mock payment gateway for developers building and testing payment integrations. It simulates payment processing, recurring subscriptions, checkout flows, payment events, and webhook deliveries, providing a predictable environment for development and integration testing without external payment providers.",
         version: "1.0.0",

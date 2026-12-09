@@ -17,11 +17,11 @@ export default defineConfig([
     "apps/api/storage/",
   ]),
   {
-    files: ["apps/{api,web}/**/*.{ts,tsx}"],
+    files: ["apps/{api,web}/**/*.{ts,tsx}", "test/**/*.ts"],
     extends: [js.configs.recommended, tseslint.configs.recommended],
   },
   {
-    files: ["apps/api/**/*.ts"],
+    files: ["apps/api/**/*.ts", "test/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
   {
