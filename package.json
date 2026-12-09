@@ -6,6 +6,8 @@
   "main": "index.js",
   "scripts": {
     "test": "node infra/test/setup.mjs && concurrently --kill-others --success command-tests --names api,tests \"pnpm --filter @mockment/api test\" \"node infra/test/wait-for-test-api.mjs && pnpm --filter @mockment/test test\"",
+    "test:up": "node infra/test/setup.mjs && pnpm --filter @mockment/api test",
+    "test:run": "pnpm --filter @mockment/test test",
     "dev": "node infra/dev/setup.mjs && pnpm --filter @mockment/api --filter web --parallel dev",
     "lint": "eslint apps/api apps/web",
     "lint:fix": "eslint apps/api apps/web --fix",
