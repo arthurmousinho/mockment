@@ -135,21 +135,13 @@ Install all workspace dependencies:
 pnpm install
 ```
 
-Mockment uses MySQL running inside Docker. Start the required containers before running the application:
-
-```bash
-docker compose -f infra/dev/compose.yaml up -d
-```
-
-The example configuration uses the MySQL container on port 3306. Adjust the app environment files if your local setup differs.
-
-Finally, start the development environment:
+Mockment uses MySQL running inside Docker. The example configuration uses port 3306; adjust the app environment files if your local setup differs. Start the development environment with:
 
 ```bash
 pnpm dev
 ```
 
-`pnpm dev` generates the Prisma client, runs development migrations, checks the virtual clock, and starts the API and web app. After startup, the default URLs are:
+`pnpm dev` starts MySQL and waits for it to become healthy, generates the Prisma client, runs development migrations, checks the virtual clock, and starts the API and web app. Stopping the apps leaves MySQL running; use `pnpm dev:down` to stop the development infrastructure while preserving its data. After startup, the default URLs are:
 
 | Service           | URL                                  |
 | ----------------- | ------------------------------------ |
