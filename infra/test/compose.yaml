@@ -12,7 +12,12 @@ services:
     tmpfs:
       - /var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-proot"]
+      test:
+        [
+          "CMD-SHELL",
+          'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u root "$$MYSQL_DATABASE" -e "SELECT 1"',
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 30s
