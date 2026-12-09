@@ -6,14 +6,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node scripts/test.mjs",
-    "dev": "pnpm dev:setup && pnpm dev:up && pnpm db:generate && pnpm db:migrate && pnpm clock:check && pnpm dev:start",
-    "dev:setup": "node infra/dev/setup.mjs",
-    "dev:up": "docker compose -f infra/dev/compose.yaml up -d --wait --wait-timeout 120",
-    "dev:down": "docker compose -f infra/dev/compose.yaml down",
-    "dev:start": "pnpm --filter @mockment/api --filter web --parallel dev",
-    "db:generate": "pnpm --filter @mockment/api exec prisma generate",
-    "db:migrate": "pnpm --filter @mockment/api exec prisma migrate dev",
-    "clock:check": "pnpm --filter @mockment/api exec tsx scripts/check-virtual-clock.ts",
+    "dev": "node infra/dev/setup.mjs && pnpm --filter @mockment/api --filter web --parallel dev",
     "lint": "eslint apps/api apps/web",
     "lint:fix": "eslint apps/api apps/web --fix",
     "format": "prettier --write .",
@@ -47,6 +40,7 @@
     "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "zx": "^8.8.5"
   }
 }
