@@ -29,6 +29,12 @@ export default defineConfig({
           include: ["src/integration/products/**/*.test.ts"],
         },
       },
+      {
+        test: {
+          name: "/api/v1/webhooks/endpoints",
+          include: ["src/integration/webhook-endpoints/**/*.test.ts"],
+        },
+      },
     ],
   },
 });
