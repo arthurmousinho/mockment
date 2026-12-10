@@ -3,7 +3,32 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["src/integration/**/*.test.ts"],
     fileParallelism: false,
+    projects: [
+      {
+        test: {
+          name: "/api/v1",
+          include: ["src/integration/root/get-root.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "/api/v1/api-keys",
+          include: ["src/integration/api-keys/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "/api/v1/customers",
+          include: ["src/integration/customers/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "/api/v1/products",
+          include: ["src/integration/products/**/*.test.ts"],
+        },
+      },
+    ],
   },
 });
