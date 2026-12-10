@@ -51,6 +51,20 @@ export async function createApp() {
       });
     }
 
+    if (
+      error instanceof Error &&
+      "validation" in error &&
+      Array.isArray(error.validation)
+    ) {
+      return reply.status(400).send({
+        error: "BAD_REQUEST",
+        code: 400,
+        message: error.validation.map(
+          (issue: { message?: string }) => issue.message ?? "Invalid value.",
+        ),
+      });
+    }
+
     if (error instanceof HttpError) {
       return reply.status(error.statusCode).send({
         error: error.error,
