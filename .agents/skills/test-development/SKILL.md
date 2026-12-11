@@ -13,6 +13,7 @@ Use the independent `@mockment/test` workspace, Vitest, and native `fetch` again
 - Add a project to `test/vitest.config.ts` for each new test module, with a descriptive API path name and an `include` pattern limited to that module. Keep include patterns inside projects; a broad root-level `include` is merged into every project and causes tests to run multiple times.
 - Create one `*.test.ts` file per HTTP endpoint. Use descriptive kebab-case names such as `create-payment.test.ts`, `get-payment.test.ts`, and `list-payments.test.ts`. Keep all scenarios for the same endpoint in its file.
 - Give each tested module an `_helpers.ts` file for reusable domain-specific fixtures, resource creation, and setup or cleanup operations. Keep integration-wide constants such as `API_URL` and `ABORT_SIGNAL` in `test/src/integration/common.ts`. Avoid speculative abstractions and do not hide the endpoint under test or its assertions behind helpers.
+- When a module needs fixtures or resources from another module, import and reuse the owning module's exported `_helpers.ts` functions instead of duplicating them. Coordinate cleanup when a resource remains referenced by another module.
 
 ## Writing tests
 
