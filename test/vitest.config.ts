@@ -31,6 +31,12 @@ export default defineConfig({
       },
       {
         test: {
+          name: "/api/v1/events",
+          include: ["src/integration/events/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
           name: "/api/v1/webhooks/endpoints",
           include: ["src/integration/webhook-endpoints/**/*.test.ts"],
         },
