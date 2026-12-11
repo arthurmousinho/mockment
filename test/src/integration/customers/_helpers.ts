@@ -18,6 +18,10 @@ export function trackCustomer(id: string) {
   ids.add(id);
 }
 
+export function retainCustomer(id: string) {
+  ids.delete(id);
+}
+
 export async function createCustomer() {
   const input = customerFixture();
 

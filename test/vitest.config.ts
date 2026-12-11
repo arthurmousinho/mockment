@@ -37,6 +37,12 @@ export default defineConfig({
       },
       {
         test: {
+          name: "/api/v1/subscriptions",
+          include: ["src/integration/subscriptions/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
           name: "/api/v1/events",
           include: ["src/integration/events/**/*.test.ts"],
         },
