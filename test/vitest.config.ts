@@ -35,6 +35,12 @@ export default defineConfig({
           include: ["src/integration/webhook-endpoints/**/*.test.ts"],
         },
       },
+      {
+        test: {
+          name: "/api/v1/webhooks/deliveries",
+          include: ["src/integration/webhook-deliveries/**/*.test.ts"],
+        },
+      },
     ],
   },
 });
