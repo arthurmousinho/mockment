@@ -16,6 +16,10 @@ export function trackEndpoint(id: string) {
   ids.add(id);
 }
 
+export function retainEndpoint(id: string) {
+  ids.delete(id);
+}
+
 export async function createEndpoint(url?: string) {
   const key = await createApiKey();
   const input = endpointFixture(url);

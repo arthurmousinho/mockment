@@ -1,7 +1,11 @@
 import { createServer, type Server } from "node:http";
 import { afterEach, expect } from "vitest";
-import { createApiKey } from "../api-keys/_helpers.ts";
 import { ABORT_SIGNAL, API_URL } from "../common.ts";
+import { createPayment, paymentFixture } from "../payments/_helpers.ts";
+import {
+  createEndpoint,
+  retainEndpoint,
+} from "../webhook-endpoints/_helpers.ts";
 
 export const deliveryUrl = `${API_URL}/webhooks/deliveries`;
 const endpointUrl = `${API_URL}/webhooks/endpoints`;
@@ -32,37 +36,16 @@ export async function createDelivery(statusCode = 204) {
   const address = receiver.address();
   if (!address || typeof address === "string")
     throw new Error("Receiver did not bind to a TCP port");
-  const key = await createApiKey();
-  const endpointRequest = await fetch(endpointUrl, {
-    method: "POST",
-    headers: { ...headers, authorization: `Bearer ${key.rawKey}` },
-    body: JSON.stringify({
-      url: `http://127.0.0.1:${address.port}/${crypto.randomUUID()}`,
-      events: ["PAYMENT_CREATED"],
-    }),
-    signal: ABORT_SIGNAL,
-  });
-  expect(endpointRequest.status).toBe(201);
-  const endpoint = (await endpointRequest.json()) as {
-    id: string;
-    url: string;
-    secret: string;
-  };
+  const endpoint = await createEndpoint(
+    `http://127.0.0.1:${address.port}/${crypto.randomUUID()}`,
+  );
   endpoints.add(endpoint.id);
+  retainEndpoint(endpoint.id);
 
-  const paymentRequest = await fetch(`${API_URL}/payments`, {
-    method: "POST",
-    headers: { ...headers, authorization: `Bearer ${key.rawKey}` },
-    body: JSON.stringify({
-      amountInCents: 1234,
-      currency: "BRL",
-      method: "PIX",
-      externalId: `webhook-test-${crypto.randomUUID()}`,
-    }),
-    signal: ABORT_SIGNAL,
+  const payment = await createPayment({
+    ...paymentFixture(),
+    amountInCents: 1234,
   });
-  expect(paymentRequest.status).toBe(201);
-  const payment = (await paymentRequest.json()) as { id: string };
 
   const listRequest = await fetch(`${deliveryUrl}/endpoint/${endpoint.id}`, {
     signal: ABORT_SIGNAL,
