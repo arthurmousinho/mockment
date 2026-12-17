@@ -78,11 +78,16 @@ With the default configuration, ports 3306, 8080, and 4200 must be available.
 Start with the web app's guide, create a local API key, and use the interactive
 reference to make your first request. For a reusable workflow, open Simulation
 Scenarios and connect payment creation to processing and approval steps.
-
-Stopping the apps leaves MySQL running. See [development](./doc/development.md)
-for shutdown instructions and [configuration](./doc/configuration.md) for local settings.
-
 Use the interactive API reference for endpoint contracts, inputs, and responses.
+
+The website in `apps/website` is a separate starter project and is not
+included in `pnpm dev`. To run it independently:
+
+```bash
+pnpm website:dev
+```
+
+Astro serves the website at http://localhost:4321 by default.
 
 ## Tech Stack
 
@@ -91,6 +96,7 @@ Use the interactive API reference for endpoint contracts, inputs, and responses.
 | API and validation         | TypeScript, Node.js, Fastify, Zod                       |
 | Persistence                | MySQL, Prisma                                           |
 | Web application            | React, Vite, TanStack Query, Tailwind CSS, shadcn/ui    |
+| Website                    | Astro, GitHub Primer, GitHub Pages                      |
 | Scenario editor and charts | React Flow, Recharts                                    |
 | API reference              | OpenAPI, Swagger UI, Scalar                             |
 | Development and testing    | pnpm workspaces, Docker Compose, Vitest, GitHub Actions |

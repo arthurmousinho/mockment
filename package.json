@@ -9,6 +9,7 @@
     "test:up": "node infra/test/setup.mjs && pnpm --filter @mockment/api test",
     "test:run": "pnpm --filter @mockment/test test",
     "dev": "node infra/dev/setup.mjs && pnpm --filter @mockment/api --filter web --parallel dev",
+    "website:dev": "pnpm --filter website dev",
     "lint": "eslint apps/api apps/web",
     "lint:fix": "eslint apps/api apps/web --fix",
     "format": "prettier --write .",
