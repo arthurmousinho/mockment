@@ -43,6 +43,12 @@ export default defineConfig({
       },
       {
         test: {
+          name: "/api/v1/checkouts",
+          include: ["src/integration/checkouts/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
           name: "/api/v1/subscriptions",
           include: ["src/integration/subscriptions/**/*.test.ts"],
         },
