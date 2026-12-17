@@ -24,3 +24,4 @@ pnpm-debug.log*
 
 # Vitest reports and artifacts
 .vitest/
+.astro/
