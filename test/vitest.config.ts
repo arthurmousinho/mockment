@@ -49,6 +49,12 @@ export default defineConfig({
       },
       {
         test: {
+          name: "/api/v1/virtual-clock",
+          include: ["src/integration/virtual-clock/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
           name: "/api/v1/subscriptions",
           include: ["src/integration/subscriptions/**/*.test.ts"],
         },
