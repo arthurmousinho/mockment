@@ -1,0 +1,46 @@
+---
+title: Home
+description: An open-source, local-first payment gateway simulator.
+template: splash
+banner:
+  content: This project is under development.
+hero:
+  image:
+    file: ../../assets/developer-card.svg
+  title: A local-first payment gateway simulator
+  tagline: Build, test, and validate payment integrations without real transactions or external payment providers.
+  actions:
+    - text: Get started
+      link: docs
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/arthurmousinho/mockment
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+<CardGrid>
+  <Card title="Payment lifecycles" icon="approve-check-circle">
+    Create, process, approve, decline, cancel, and refund simulated payments.
+  </Card>
+  <Card title="Simulation scenarios" icon="puzzle">
+    Build and save visual workflows, connect steps, and inspect run results.
+  </Card>
+  <Card title="Subscriptions and billing" icon="clock">
+    Explore recurring billing and use the virtual clock to advance simulated
+    time.
+  </Card>
+  <Card title="Events and webhooks" icon="forward-slash">
+    Inspect and replay events, test signed webhook deliveries, and retry failed
+    attempts.
+  </Card>
+  <Card title="Checkout sessions" icon="window">
+    Experiment with standalone, product, and subscription checkout flows.
+  </Card>
+  <Card title="Developer tools" icon="open-book">
+    Use API keys and interactive API references to build and test integrations
+    locally.
+  </Card>
+</CardGrid>
