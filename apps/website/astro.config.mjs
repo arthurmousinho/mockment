@@ -1,10 +1,21 @@
 import { defineConfig } from "astro/config";
-import tailwindcss from "@tailwindcss/vite";
+import starlight from "@astrojs/starlight";
 
 export default defineConfig({
   site: "https://arthurmousinho.github.io",
   base: "/mockment",
-  vite: {
-    plugins: [tailwindcss()],
-  },
+  integrations: [
+    starlight({
+      title: "Mockment",
+      customCss: ["./src/styles/custom.css"],
+      social: [
+        {
+          icon: "github",
+          label: "GitHub",
+          href: "https://github.com/arthurmousinho/mockment",
+        },
+      ],
+      sidebar: [{ label: "Getting started", slug: "docs" }],
+    }),
+  ],
 });

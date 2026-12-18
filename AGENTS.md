@@ -9,6 +9,7 @@ to run and experiment locally;
 
 - `apps/api` contains the API, persistence, and simulation logic.
 - `apps/web` contains the React application.
+- `apps/website` contains the Astro website, deployed to GitHub Pages.
 - `scripts/` contains workspace development tooling; `infra/` contains the development and test MySQL Compose configurations.
 - `pnpm-workspace.yaml` defines the workspace.
 
@@ -34,8 +35,10 @@ Use pnpm and the existing lockfile. From the repository root:
 
 - `pnpm lint` and `pnpm lint:fix`: check and fix lint issues.
 - `pnpm format:check` and `pnpm format`: check and apply formatting.
-- `pnpm typecheck`: typecheck both apps.
-- `pnpm --filter @mockment/api build` and `pnpm --filter web build`: run app builds.
+- `pnpm typecheck`: run the available workspace typechecks.
+- `pnpm --filter @mockment/api build`, `pnpm --filter web build`, and
+  `pnpm --filter website build`: run app builds.
+- `pnpm website:dev`: run the website independently of the API and React app.
 
 Follow the ESLint, Prettier, and TypeScript configurations. Scope automatic fixes and formatting
 to avoid unrelated changes. `pnpm dev` performs database setup and migrations; do not use it as
