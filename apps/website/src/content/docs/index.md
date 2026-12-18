@@ -1,9 +1,9 @@
 ---
-title: Mockment
+title: Home
 description: An open-source, local-first payment gateway simulator.
 template: splash
 banner:
-  content: This project is under active development. Features and APIs may change.
+  content: This project is under development.
 hero:
   image:
     file: ../../assets/developer-card.svg
