@@ -13,4 +13,8 @@ hero:
     - text: Get started
       link: docs
       icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/arthurmousinho/mockment
+      icon: external
+      variant: minimal
 ---

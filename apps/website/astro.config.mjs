@@ -8,6 +8,13 @@ export default defineConfig({
     starlight({
       title: "Mockment",
       customCss: ["./src/styles/custom.css"],
+      social: [
+        {
+          icon: "github",
+          label: "GitHub",
+          href: "https://github.com/arthurmousinho/mockment",
+        },
+      ],
       sidebar: [{ label: "Getting started", slug: "docs" }],
     }),
   ],
