@@ -7,6 +7,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Mockment",
+      customCss: ["./src/styles/custom.css"],
       sidebar: [{ label: "Getting started", slug: "docs" }],
     }),
   ],

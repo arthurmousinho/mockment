@@ -1,0 +1,20 @@
+:root {
+  --sl-color-accent-low: #073d22;
+  --sl-color-accent: oklch(0.527 0.154 150.069);
+  --sl-color-accent-high: #b8f0cb;
+  --sl-color-bg-accent: var(--sl-color-accent);
+  --sl-color-text-invert: #fff;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #d5f5df;
+  --sl-color-accent: oklch(0.527 0.154 150.069);
+  --sl-color-accent-high: #005525;
+}
+
+:root:not([data-theme="light"]) .sl-link-button.primary,
+:root:not([data-theme="light"]) .sl-link-button.primary:hover {
+  background: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+  color: #fff;
+}
