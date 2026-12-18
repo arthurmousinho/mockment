@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 440" width="480" height="440" role="img" aria-labelledby="title">
+<title id="title">Mockment Developer Card</title>
+<defs>
+ <radialGradient id="glow"><stop stop-color="#008236" stop-opacity=".26"/><stop offset=".55" stop-color="#008236" stop-opacity=".10"/><stop offset="1" stop-color="#008236" stop-opacity="0"/></radialGradient>
+ <linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25a65c"/><stop offset=".48" stop-color="#008236"/><stop offset="1" stop-color="#005525"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#087b3b"/><stop offset="1" stop-color="#00451e"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a0e8b9" stop-opacity=".65"/><stop offset="1" stop-color="#008236" stop-opacity=".2"/></linearGradient>
+ <linearGradient id="glyph" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f2fff6"/><stop offset="1" stop-color="#b9e9c9"/></linearGradient>
+</defs>
+<ellipse cx="240" cy="220" rx="235" ry="205" fill="url(#glow)"/>
+<g transform="translate(240 220) rotate(-16)">
+ <rect x="-153" y="-94" width="310" height="204" rx="29" fill="url(#edge)"/>
+ <rect x="-157" y="-105" width="310" height="204" rx="29" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+ <path d="M-156 -56H152" stroke="#d0f7db" stroke-opacity=".16" stroke-width="17"/>
+ <g fill="none" stroke="#004b24" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3)"><path d="m-40 -16-29 26 29 26m80-52 29 26-29 26M13 -27-13 47"/></g>
+ <g fill="none" stroke="url(#glyph)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="m-40 -16-29 26 29 26m80-52 29 26-29 26M13 -27-13 47"/></g>
+ <path d="M-124 72h39m13 0h20" stroke="#d5f5df" stroke-opacity=".65" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
