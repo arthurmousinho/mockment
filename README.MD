@@ -96,7 +96,7 @@ Astro serves the website at http://localhost:4321 by default.
 | API and validation         | TypeScript, Node.js, Fastify, Zod                       |
 | Persistence                | MySQL, Prisma                                           |
 | Web application            | React, Vite, TanStack Query, Tailwind CSS, shadcn/ui    |
-| Website                    | Astro, GitHub Primer, GitHub Pages                      |
+| Website                    | Astro, GitHub Pages                                     |
 | Scenario editor and charts | React Flow, Recharts                                    |
 | API reference              | OpenAPI, Swagger UI, Scalar                             |
 | Development and testing    | pnpm workspaces, Docker Compose, Vitest, GitHub Actions |

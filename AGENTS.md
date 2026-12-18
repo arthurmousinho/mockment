@@ -9,7 +9,7 @@ to run and experiment locally;
 
 - `apps/api` contains the API, persistence, and simulation logic.
 - `apps/web` contains the React application.
-- `apps/website` contains the Astro website, styled with Tailwind CSS and deployed to GitHub Pages.
+- `apps/website` contains the Astro website, deployed to GitHub Pages.
 - `scripts/` contains workspace development tooling; `infra/` contains the development and test MySQL Compose configurations.
 - `pnpm-workspace.yaml` defines the workspace.
 
