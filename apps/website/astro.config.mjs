@@ -15,7 +15,16 @@ export default defineConfig({
           href: "https://github.com/arthurmousinho/mockment",
         },
       ],
-      sidebar: [{ label: "Getting started", slug: "docs" }],
+      sidebar: [
+        {
+          label: "Getting started",
+          items: [{ label: "Overview", slug: "docs" }],
+        },
+        { label: "Core features", items: [] },
+        { label: "Simulation", items: [] },
+        { label: "Developer tools", items: [] },
+        { label: "Project", items: [] },
+      ],
     }),
   ],
 });
