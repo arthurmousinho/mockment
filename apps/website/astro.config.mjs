@@ -20,6 +20,7 @@ export default defineConfig({
           label: "Getting started",
           items: [
             { label: "Introduction", slug: "docs/introduction" },
+            { label: "Installation", slug: "docs/installation" },
             { label: "Getting started", slug: "docs" },
           ],
         },
