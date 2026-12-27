@@ -18,7 +18,10 @@ export default defineConfig({
       sidebar: [
         {
           label: "Getting started",
-          items: [{ label: "Overview", slug: "docs" }],
+          items: [
+            { label: "Introduction", slug: "docs/introduction" },
+            { label: "Getting started", slug: "docs" },
+          ],
         },
         { label: "Core features", items: [] },
         { label: "Simulation", items: [] },
