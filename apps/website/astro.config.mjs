@@ -21,6 +21,7 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "docs/introduction" },
             { label: "Installation", slug: "docs/installation" },
+            { label: "Quickstart", slug: "docs/quickstart" },
             { label: "Getting started", slug: "docs" },
           ],
         },
