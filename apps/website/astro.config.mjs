@@ -31,6 +31,7 @@ export default defineConfig({
           items: [
             { label: "Payments", slug: "docs/payments" },
             { label: "Customers", slug: "docs/customers" },
+            { label: "Products", slug: "docs/products" },
           ],
         },
         { label: "Simulation", items: [] },

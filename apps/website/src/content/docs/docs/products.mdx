@@ -1,0 +1,114 @@
+---
+title: Products
+description: Manage simulated products in Mockment.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Products store a reusable name, price, currency, and external reference for simulated product-based checkouts.
+
+## Capabilities
+
+Create, search, view, edit, enable, disable, and delete products from the web app or API. New products are enabled. External IDs must be unique; prices are nonnegative integer cents and descriptions are optional. Product-based [checkouts](../checkouts/) use enabled products and snapshot their unit prices.
+
+For the full API, see the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs). Their addresses depend on your [configuration](../configuration/).
+
+## Lifecycle
+
+A product can be enabled or disabled at any time. Disabled products cannot be used to create a product-based checkout.
+
+## Usage
+
+In the web app, select **Products** → **New Product**, enter the details, and select **Save**. Use the list to edit a product or change its enabled state.
+
+Set `BASE_URL` to the API URL including its version prefix, without a trailing slash. The product endpoints currently do not require an API key. The example uses fictional data.
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl --request POST "${BASE_URL}/products" \
+  --header "Content-Type: application/json" \
+  --data '{"name":"Example notebook","externalId":"product-demo-001","priceInCents":2500,"currency":"BRL"}'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(`${process.env.BASE_URL}/products`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    name: "Example notebook",
+    externalId: "product-demo-001",
+    priceInCents: 2500,
+    currency: "BRL",
+  }),
+});
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    f"{os.environ['BASE_URL']}/products",
+    json={
+        "name": "Example notebook",
+        "externalId": "product-demo-001",
+        "priceInCents": 2500,
+        "currency": "BRL",
+    },
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class CreateProduct {
+    public static void main(String[] args) throws Exception {
+        String body = """
+            {"name":"Example notebook","externalId":"product-demo-001","priceInCents":2500,"currency":"BRL"}
+            """;
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/products"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+A successful creation returns HTTP `201` and the created resource, including its generated ID.
+
+## Limitations
+
+Products are simulated catalog records. A zero-priced product is allowed, but a checkout’s total must be positive. Products referenced by checkout items cannot be deleted.
