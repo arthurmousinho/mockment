@@ -1,0 +1,126 @@
+---
+title: Mockboard
+description: Monitor simulated payments, subscriptions, and webhook deliveries.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Mockboard is the dashboard in the Mockment web app. It summarizes simulated payment, subscription, and webhook delivery activity so you can observe the effects of an integration or scenario. All financial values represent simulated data; no money is transferred.
+
+## Capabilities
+
+Open **Mockboard** in the web app navigation, or visit [http://localhost:4200/mockboard](http://localhost:4200/mockboard) in the standard local setup. Select **Payments**, **Subscriptions**, or **Webhooks**. Payments is the default dashboard. Use the refresh control on a dashboard to request updated metrics.
+
+### Payments
+
+Select `BRL`, `USD`, or `EUR`. The cards and breakdowns use all payments in that currency and their current statuses:
+
+| Metric               | Meaning                                                               |
+| -------------------- | --------------------------------------------------------------------- |
+| Total payment volume | Sum of amounts across all payment statuses.                           |
+| Approved volume      | Sum of amounts of payments currently `APPROVED`.                      |
+| Approval rate        | Currently approved payments divided by all payments, as a percentage. |
+| Total transactions   | Number of payments across all statuses.                               |
+| Average ticket       | Approved volume divided by the number of currently approved payments. |
+| Refunded volume      | Sum of amounts of payments currently `REFUNDED`.                      |
+
+**Payment activity** shows transaction counts or volume in eight hourly buckets, including the current partial hour. Payments are grouped by creation time and current status, not by the time their status changed. **Payments by method** counts all payments by method, and **Payments by status** shows the current count and share for each status.
+
+### Subscriptions
+
+Select a currency to view all subscriptions in that currency:
+
+| Metric                          | Meaning                                                                                                                    |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Monthly recurring revenue (MRR) | Estimated monthly amount from currently active subscriptions, normalized by billing interval and interval count.           |
+| Annual recurring revenue (ARR)  | MRR multiplied by 12.                                                                                                      |
+| Total subscriptions             | Number of subscriptions across all statuses.                                                                               |
+| Active subscriptions            | Number currently `ACTIVE`.                                                                                                 |
+| Subscriptions by status         | Current counts and percentages for `ACTIVE`, `PENDING`, `PAUSED`, and `CANCELED`.                                          |
+| Churn rate                      | Currently canceled subscriptions divided by all subscriptions, as a percentage; this is not a rate over a selected period. |
+
+MRR and ARR are estimates from subscription configuration, not amounts collected. Daily and weekly intervals use 365 days and 52 weeks per year for normalization.
+
+### Webhooks
+
+The Webhooks dashboard summarizes delivery attempts across endpoints:
+
+| Metric                                     | Meaning                                                                                                                      |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Total deliveries                           | All recorded attempts, including retries.                                                                                    |
+| Delivered today (UTC)                      | Successful attempts with a delivery time since the start of the current UTC day.                                             |
+| Success rate                               | Successful attempts divided by all attempts, including pending attempts.                                                     |
+| Successful, failed, and pending deliveries | Counts by current delivery status.                                                                                           |
+| Delivery activity                          | Attempt counts in ten one-minute buckets, including the current partial minute, grouped by creation time and current status. |
+
+## Usage
+
+Create and process a fictional [payment](../payments/), then refresh **Payments** and select its currency. Compare the total, approval rate, status breakdown, and activity chart before and after changing its status. Because the charts use current status, a change can alter the status shown for the payment's original creation bucket. Open the payment and its [events](../events/) to inspect the individual workflow.
+
+To investigate notifications, switch to **Webhooks** and compare failed or pending counts with the delivery records in [Webhooks](../webhooks/). Use **Subscriptions** to check whether a subscription is active and how its configured interval affects the recurring revenue estimate; inspect its details for individual events.
+
+The dashboard uses the API's metrics endpoints. For example, set `BASE_URL` to your API URL including its version prefix, without a trailing slash, to retrieve BRL payment metrics. This endpoint currently does not require an API key:
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl "${BASE_URL}/payments/metrics/BRL"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(`${process.env.BASE_URL}/payments/metrics/BRL`);
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.get(f"{os.environ['BASE_URL']}/payments/metrics/BRL", timeout=10)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class GetPaymentMetrics {
+    public static void main(String[] args) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/payments/metrics/BRL"))
+            .GET()
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+For the full API, see the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs); addresses depend on your [configuration](../configuration/).
+
+## Limitations
+
+Mockboard reflects records in the local Mockment database, not production gateway activity or actual revenue. Metrics are snapshots of current statuses; they do not reconstruct historical status changes. The activity windows and UTC day use the server's real clock, rather than the simulation's virtual clock. There is currently no separate invoice dashboard.

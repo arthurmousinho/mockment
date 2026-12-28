@@ -42,6 +42,7 @@ export default defineConfig({
           items: [
             { label: "Webhooks", slug: "docs/webhooks" },
             { label: "Events", slug: "docs/events" },
+            { label: "Mockboard", slug: "docs/mockboard" },
           ],
         },
         { label: "Project", items: [] },
