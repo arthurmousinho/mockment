@@ -1,0 +1,132 @@
+---
+title: Payments
+description: Create and manage simulated payments in Mockment.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Payments represent simulated transactions in Mockment. They let you exercise payment states, inspect events, and connect payments to other resources without transferring money.
+
+## Capabilities
+
+Create payments with a positive amount in cents, a currency (`BRL`, `USD`, or `EUR`), and a method (`CARD`, `PIX`, or `BANK_SLIP`). Optionally provide an existing customer ID, description, external ID, or idempotency key. Checkout and subscription flows can also create payments.
+
+The Payments screen supports creation, search, status changes, and details. Payment details include events and a checkout link when a checkout is associated. Metrics are available per currency, including counts, volumes, and an hourly report. Payment creation and status changes emit events.
+
+For the full API, see the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs). Their addresses depend on your [configuration](../configuration/).
+
+## Lifecycle
+
+A new payment starts as `CREATED`. The allowed transitions are:
+
+| Current status                     | Allowed next statuses    |
+| ---------------------------------- | ------------------------ |
+| `CREATED`                          | `PROCESSING`, `CANCELED` |
+| `PROCESSING`                       | `APPROVED`, `DECLINED`   |
+| `APPROVED`                         | `CANCELED`, `REFUNDED`   |
+| `DECLINED`, `CANCELED`, `REFUNDED` | None                     |
+
+The API rejects other transitions. Each successful transition emits a corresponding payment event.
+
+## Usage
+
+Create an API key in the web app as described in the [Quickstart](../quickstart/). Set `BASE_URL` to your API URL including its version prefix, without a trailing slash, and `API_KEY` to the key. The following request creates a fictional BRL 25.00 PIX payment:
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl --request POST "${BASE_URL}/payments" \
+  --header "Authorization: Bearer ${API_KEY}" \
+  --header "Content-Type: application/json" \
+  --data '{"amountInCents":2500,"currency":"BRL","method":"PIX","description":"Fictional order","idempotencyKey":"order-demo-001"}'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(`${process.env.BASE_URL}/payments`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    amountInCents: 2500,
+    currency: "BRL",
+    method: "PIX",
+    description: "Fictional order",
+    idempotencyKey: "order-demo-001",
+  }),
+});
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    f"{os.environ['BASE_URL']}/payments",
+    headers={"Authorization": f"Bearer {os.environ['API_KEY']}"},
+    json={
+        "amountInCents": 2500,
+        "currency": "BRL",
+        "method": "PIX",
+        "description": "Fictional order",
+        "idempotencyKey": "order-demo-001",
+    },
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class CreatePayment {
+    public static void main(String[] args) throws Exception {
+        String body = """
+            {"amountInCents":2500,"currency":"BRL","method":"PIX",
+             "description":"Fictional order","idempotencyKey":"order-demo-001"}
+            """;
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/payments"))
+            .header("Authorization", "Bearer " + System.getenv("API_KEY"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The response contains the generated payment ID and `CREATED` status. Reusing a nonempty idempotency key returns the existing payment, even if other submitted fields differ. A duplicate nonempty external ID instead causes a conflict. Use a new idempotency key for each distinct payment.
+
+In the Payments screen, find the payment and select **Process** from its **Actions** menu, then select **Approve** or **Decline**. Open **Details** to inspect its events and associated checkout, if present. The API also exposes status actions; payment creation requires a bearer API key, while the status endpoints currently do not.
+
+## Limitations
+
+Payments and refunds are simulated; they do not transfer funds or contact a payment provider. The refund action changes an approved payment to `REFUNDED` for its full amount; it does not support partial refunds. Status changes follow the transitions above.
