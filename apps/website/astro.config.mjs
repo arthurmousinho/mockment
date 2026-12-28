@@ -28,7 +28,10 @@ export default defineConfig({
         },
         {
           label: "Core features",
-          items: [{ label: "Payments", slug: "docs/payments" }],
+          items: [
+            { label: "Payments", slug: "docs/payments" },
+            { label: "Customers", slug: "docs/customers" },
+          ],
         },
         { label: "Simulation", items: [] },
         { label: "Developer tools", items: [] },

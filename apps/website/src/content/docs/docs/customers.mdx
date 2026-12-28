@@ -1,0 +1,116 @@
+---
+title: Customers
+description: Create and manage simulated customers in Mockment.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Customers store fictional contact and reference details for use in Mockment's simulated payment flows. A customer can be associated with [payments](../payments/), checkouts, subscriptions, and invoices.
+
+## Capabilities
+
+Create, view, update, search, and delete customers in the web app or through the API. Search matches customer IDs, names, emails, phone numbers, documents, and external IDs. The API returns a paginated list ordered by creation date, newest first. Customer creation is also available as a simulation step.
+
+Each customer has a generated ID, name, email, phone, document, external ID, and creation and update timestamps. Email, document, and external ID must be unique across customers. Updating a customer requires at least one field; other fields remain unchanged.
+
+For the full API, see the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs). Their addresses depend on your [configuration](../configuration/).
+
+## Usage
+
+In the web app, open **Customers**, select **New Customer**, complete all fields, and select **Save**. Use the customer's **Actions** menu to view details, edit, or delete the record.
+
+To create a customer through the API, set `BASE_URL` to your API URL including its version prefix, without a trailing slash. The customer endpoints currently do not require an API key. These examples use fictional data:
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl --request POST "${BASE_URL}/customers" \
+  --header "Content-Type: application/json" \
+  --data '{"name":"Alex Example","email":"alex@example.com","phone":"+1 202 555 0142","document":"TEST-DOC-001","externalId":"customer-demo-001"}'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(`${process.env.BASE_URL}/customers`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    name: "Alex Example",
+    email: "alex@example.com",
+    phone: "+1 202 555 0142",
+    document: "TEST-DOC-001",
+    externalId: "customer-demo-001",
+  }),
+});
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    f"{os.environ['BASE_URL']}/customers",
+    json={
+        "name": "Alex Example",
+        "email": "alex@example.com",
+        "phone": "+1 202 555 0142",
+        "document": "TEST-DOC-001",
+        "externalId": "customer-demo-001",
+    },
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class CreateCustomer {
+    public static void main(String[] args) throws Exception {
+        String body = """
+            {"name":"Alex Example","email":"alex@example.com",
+             "phone":"+1 202 555 0142","document":"TEST-DOC-001",
+             "externalId":"customer-demo-001"}
+            """;
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/customers"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+A successful request returns HTTP `201` with the customer and generated ID. Use that ID when associating the customer with a payment. A duplicate email, document, or external ID returns a conflict; use distinct fictional values for another customer.
+
+## Limitations
+
+Mockment validates the email format and requires nonempty phone and document strings, but does not verify contact details or identity. Use fictional data.
+
+Deleting a customer is permanent. Related invoices or subscriptions prevent deletion; if deletion succeeds, associated payments and checkouts remain but their customer references are cleared.
