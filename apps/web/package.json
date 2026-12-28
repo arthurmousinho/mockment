@@ -12,7 +12,7 @@
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.29",
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-label": "^2.1.23",
     "@radix-ui/react-slot": "^1.5.6",
