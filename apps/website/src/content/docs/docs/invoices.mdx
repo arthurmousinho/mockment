@@ -1,0 +1,117 @@
+---
+title: Invoices
+description: Manage simulated invoices in Mockment.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Invoices represent simulated documents for approved [payments](../payments/) and [customers](../customers/).
+
+## Capabilities
+
+Create, search, view, process, issue, cancel, and inspect invoice events. Issuing an invoice generates a downloadable PDF. Only `CREATED` invoices can be edited or deleted; editing changes the customer.
+
+For the full API, see the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs). Their addresses depend on your [configuration](../configuration/).
+
+## Lifecycle
+
+An invoice starts `CREATED`. It can move to `PROCESSING` or `CANCELED`; a processing invoice can be `ISSUED` or canceled. An issued invoice can be canceled, which removes its PDF. `CANCELED` is terminal.
+
+## Usage
+
+Create a customer and an approved payment first. Set `CUSTOMER_ID` and `PAYMENT_ID` to their generated IDs, then create an invoice with the request below. In **Invoices**, use **Actions** to process and issue it, then download its PDF. Creation requires a bearer API key from **API Keys** in the web app.
+
+Set `BASE_URL` to the API URL including its version prefix, without a trailing slash. Set `API_KEY` to your API key. The example uses fictional data.
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl --request POST "${BASE_URL}/invoices" \
+  --header "Authorization: Bearer ${API_KEY}" \
+  --header "Content-Type: application/json" \
+  --data "$(cat <<EOF
+{"paymentId":"${PAYMENT_ID}","customerId":"${CUSTOMER_ID}"}
+EOF
+)"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(`${process.env.BASE_URL}/invoices`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    paymentId: process.env.PAYMENT_ID,
+    customerId: process.env.CUSTOMER_ID,
+  }),
+});
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    f"{os.environ['BASE_URL']}/invoices",
+    headers={"Authorization": f"Bearer {os.environ['API_KEY']}"},
+    json={
+        "paymentId": os.environ["PAYMENT_ID"],
+        "customerId": os.environ["CUSTOMER_ID"],
+    },
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class CreateInvoice {
+    public static void main(String[] args) throws Exception {
+        String body = """
+            {"paymentId":"%s","customerId":"%s"}
+            """.formatted(System.getenv("PAYMENT_ID"), System.getenv("CUSTOMER_ID"));
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/invoices"))
+            .header("Authorization", "Bearer " + System.getenv("API_KEY"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+A successful creation returns HTTP `201` and the created resource, including its generated ID.
+
+## Limitations
+
+Invoices are simulated and do not issue fiscal documents. The payment must be approved; if it has a customer, the invoice customer must match. Only one non-canceled invoice is allowed per payment and customer. The invoice copies the payment amount and currency at creation.

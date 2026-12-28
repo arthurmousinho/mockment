@@ -1,0 +1,125 @@
+---
+title: Subscriptions
+description: Manage simulated subscriptions in Mockment.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Subscriptions simulate recurring payments for an existing [customer](../customers/).
+
+## Capabilities
+
+Create, search, view, and update subscriptions; pause, resume, or cancel eligible subscriptions; and inspect their events and per-currency metrics. Billing intervals are `DAY`, `WEEK`, `MONTH`, and `YEAR`, with a positive interval count.
+
+For the full API, see the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs). Their addresses depend on your [configuration](../configuration/).
+
+## Lifecycle
+
+A subscription starts `PENDING`. An approved [checkout](../checkouts/) for it activates it and sets the next billing date from the virtual clock. A pending subscription can also be canceled. An `ACTIVE` subscription can be paused or canceled; a `PAUSED` subscription can be resumed or canceled. `CANCELED` is terminal.
+
+## Usage
+
+Create a customer first and set `CUSTOMER_ID` to its generated ID. Create a subscription with the request below, then create and complete a subscription checkout with an approved outcome. Creation requires a bearer API key from **API Keys** in the web app.
+
+Set `BASE_URL` to the API URL including its version prefix, without a trailing slash. Set `API_KEY` to your API key. The example uses fictional data.
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl --request POST "${BASE_URL}/subscriptions" \
+  --header "Authorization: Bearer ${API_KEY}" \
+  --header "Content-Type: application/json" \
+  --data "$(cat <<EOF
+{"customerId":"${CUSTOMER_ID}","amountInCents":2500,"currency":"BRL","method":"PIX","interval":"MONTH","intervalCount":1}
+EOF
+)"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(`${process.env.BASE_URL}/subscriptions`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    customerId: process.env.CUSTOMER_ID,
+    amountInCents: 2500,
+    currency: "BRL",
+    method: "PIX",
+    interval: "MONTH",
+    intervalCount: 1,
+  }),
+});
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    f"{os.environ['BASE_URL']}/subscriptions",
+    headers={"Authorization": f"Bearer {os.environ['API_KEY']}"},
+    json={
+        "customerId": os.environ["CUSTOMER_ID"],
+        "amountInCents": 2500,
+        "currency": "BRL",
+        "method": "PIX",
+        "interval": "MONTH",
+        "intervalCount": 1,
+    },
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class CreateSubscription {
+    public static void main(String[] args) throws Exception {
+        String body = """
+            {"customerId":"%s","amountInCents":2500,"currency":"BRL","method":"PIX","interval":"MONTH","intervalCount":1}
+            """.formatted(System.getenv("CUSTOMER_ID"));
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/subscriptions"))
+            .header("Authorization", "Bearer " + System.getenv("API_KEY"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+A successful creation returns HTTP `201` and the created resource, including its generated ID.
+
+## Limitations
+
+Due billing creates simulated payments in `CREATED` status; it does not charge a payment provider. The virtual clock controls billing dates. Resuming a subscription does not itself create or approve a payment.
