@@ -1,0 +1,182 @@
+---
+title: Webhooks
+description: Send and inspect signed simulated event notifications.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Webhooks send simulated Mockment events to an HTTP endpoint so you can test how an integration receives payment and other lifecycle notifications.
+
+## Capabilities
+
+Register an endpoint URL and subscribe it to one or more event types. When Mockment emits an event, it sends a JSON `POST` to each enabled endpoint subscribed to that type. Events cover [payments](../payments/), [checkouts](../checkouts/), [subscriptions](../subscriptions/), and [invoices](../invoices/). The endpoint form groups the available types by resource; choose only those your integration needs. Edit an endpoint to replace its subscriptions or URL, or use its **Enabled** switch to stop or resume deliveries.
+
+Mockment signs deliveries and provides delivery history, a connectivity test, manual retries, and event replay. For the full endpoint and delivery APIs, see the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs); addresses depend on your [configuration](../configuration/).
+
+## Lifecycle
+
+Each ordinary attempt creates a delivery record:
+
+| Status    | Meaning                                                                       |
+| --------- | ----------------------------------------------------------------------------- |
+| `PENDING` | The attempt has been created and the request is in progress.                  |
+| `SUCCESS` | The receiver returned an HTTP 2xx response.                                   |
+| `FAILED`  | The receiver returned a non-2xx response, or the request failed or timed out. |
+
+Requests time out after 10 seconds. A failure is recorded with an error and, when available, the HTTP status code. Mockment does not automatically retry failed attempts. A manual retry sends the same event to the endpoint and creates a new delivery record; the endpoint must be enabled. The web app allows retrying completed attempts, including successful ones, so receivers should handle duplicate event IDs. Replaying an event dispatches it again to currently enabled subscribers.
+
+## Usage
+
+### Register an endpoint
+
+In the web app, open **Webhooks**, select **New Endpoint**, enter a URL reachable from the API, select at least one event such as `PAYMENT_CREATED`, and provide an API key. Select **Save** and copy the generated secret before closing the dialog; it is not shown again. New endpoints are enabled. Use **Edit** in the endpoint's **Actions** menu to change its event subscriptions. At least one event is required, and duplicate event types are rejected.
+
+Alternatively, set `BASE_URL` to the API URL including its version prefix, without a trailing slash, `API_KEY` to your Mockment API key, and `WEBHOOK_URL` to your receiver URL. The following equivalent requests register one subscription. The response contains the endpoint ID and secret; store the secret securely. Endpoint creation requires the bearer API key.
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl --request POST "${BASE_URL}/webhooks/endpoints" \
+  --header "Authorization: Bearer ${API_KEY}" \
+  --header "Content-Type: application/json" \
+  --data "$(printf '{\"url\":\"%s\",\"events\":[\"PAYMENT_CREATED\"]}' "$WEBHOOK_URL")"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(`${process.env.BASE_URL}/webhooks/endpoints`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    url: process.env.WEBHOOK_URL,
+    events: ["PAYMENT_CREATED"],
+  }),
+});
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    f"{os.environ['BASE_URL']}/webhooks/endpoints",
+    headers={"Authorization": f"Bearer {os.environ['API_KEY']}"},
+    json={"url": os.environ["WEBHOOK_URL"], "events": ["PAYMENT_CREATED"]},
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class CreateWebhook {
+    public static void main(String[] args) throws Exception {
+        // Supply a URL without JSON-special characters in WEBHOOK_URL.
+        String body = """
+            {"url":"%s","events":["PAYMENT_CREATED"]}
+            """.formatted(System.getenv("WEBHOOK_URL"));
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/webhooks/endpoints"))
+            .header("Authorization", "Bearer " + System.getenv("API_KEY"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+### Verify and receive notifications
+
+Mockment sends `Content-Type: application/json` and an `X-Signature` header. The signature is a lowercase hexadecimal HMAC-SHA256 of the exact request body bytes, using the endpoint secret as the key. Verify it before parsing or acting on the JSON. **Rotate Secret** replaces the secret immediately; copy the new value and update your receiver. Listing endpoints does not reveal secrets.
+
+Each event body has `id`, `type`, `createdAt`, and `data`. The `data` value is the event's stored resource payload and varies by event type. The endpoint **Test** action sends this separate signed example, regardless of the selected subscriptions:
+
+```json
+{
+  "id": "test_example",
+  "type": "WEBHOOK_TEST",
+  "createdAt": "2026-01-01T12:00:00.000Z",
+  "data": {
+    "message": "Webhook endpoint test.",
+    "endpointId": "whk_example"
+  }
+}
+```
+
+This minimal Node.js receiver verifies the signature over the raw body and acknowledges valid requests. Save it as `receiver.mjs`, set `WEBHOOK_SECRET` to the secret returned when registering the endpoint, and run `node receiver.mjs`:
+
+```javascript
+import { createServer } from "node:http";
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+const secret = process.env.WEBHOOK_SECRET;
+if (!secret) throw new Error("Set WEBHOOK_SECRET");
+
+createServer(async (request, response) => {
+  if (request.method !== "POST" || request.url !== "/webhook") {
+    response.writeHead(404).end();
+    return;
+  }
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  const body = Buffer.concat(chunks);
+  const signature = request.headers["x-signature"];
+  const expected = createHmac("sha256", secret).update(body).digest();
+  if (typeof signature !== "string" || !/^[a-f0-9]{64}$/.test(signature)) {
+    response.writeHead(401).end();
+    return;
+  }
+  const received = Buffer.from(signature, "hex");
+  if (!timingSafeEqual(received, expected)) {
+    response.writeHead(401).end();
+    return;
+  }
+  try {
+    const event = JSON.parse(body.toString("utf8"));
+    console.log(event.id, event.type, event.data);
+    response.writeHead(204).end();
+  } catch {
+    response.writeHead(400).end();
+  }
+}).listen(3001, "127.0.0.1", () => console.log("Listening on port 3001"));
+```
+
+For the standard local setup, set `WEBHOOK_URL` to `http://127.0.0.1:3001/webhook` before registering. The API must be able to reach that address; if it runs in a container or on another host, use an address reachable from there. Once the receiver is running with the registered secret, select **Test** from the endpoint's **Actions** menu. The test reports the HTTP result but does not create an event or delivery record. To exercise a recorded delivery, create a [payment](../payments/) after subscribing to `PAYMENT_CREATED`.
+
+### Inspect deliveries
+
+On **Webhooks**, select **View All Deliveries**, or select **Deliveries** from an endpoint's **Actions** menu. Inspect status, response code, error, and delivery time; the all-deliveries view also shows delivery, endpoint, and event IDs when expanded. Use **Retry** on a completed attempt after fixing the receiver. A retry makes a new attempt rather than modifying the old record.
+
+## Limitations
+
+Mockment simulates gateway events and does not transfer money or contact a payment provider. Its payloads, signature header, test action, and manual retry behavior are specific to Mockment; production gateways can use different formats, verification schemes, delivery guarantees, and retry schedules. This local receiver demonstrates verification and acknowledgment only; it does not persist events or implement deduplication.
