@@ -1,0 +1,144 @@
+---
+title: Events
+description: Inspect and replay simulated lifecycle events in Mockment.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Events record simulated lifecycle operations in Mockment. Inspecting their types, timestamps, resource IDs, and payloads helps you trace what happened to a payment integration and compare the stored event with what a webhook receiver observed.
+
+## Capabilities
+
+Mockment stores an event with an ID, type, resource ID, JSON payload, and creation time. The payload captures the resource returned by the operation that emitted the event. The Events screen supports searching, viewing details and payloads, and replaying an event. The API also provides paginated event listings, newest first.
+
+When an event is created, Mockment dispatches it to enabled [webhook](../webhooks/) endpoints subscribed to its type. Delivery attempts refer to the event ID. Replaying an event sends the same stored event to currently subscribed endpoints and creates new delivery attempts, rather than creating a new event. Check delivery results separately; replay returning successfully does not mean every receiver accepted the event.
+
+### Event types and operations
+
+| Resource                           | Event types emitted by current operations                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [Payments](../payments/)           | `PAYMENT_CREATED`, `PAYMENT_PROCESSING`, `PAYMENT_APPROVED`, `PAYMENT_DECLINED`, `PAYMENT_CANCELED`, `PAYMENT_REFUNDED`  |
+| [Checkouts](../checkouts/)         | `CHECKOUT_CREATED`, `CHECKOUT_COMPLETED`, `CHECKOUT_CANCELED`, `CHECKOUT_EXPIRED`                                        |
+| [Subscriptions](../subscriptions/) | `SUBSCRIPTION_CREATED`, `SUBSCRIPTION_ACTIVATED`, `SUBSCRIPTION_PAUSED`, `SUBSCRIPTION_RESUMED`, `SUBSCRIPTION_CANCELED` |
+| [Invoices](../invoices/)           | `INVOICE_CREATED`, `INVOICE_PROCESSING`, `INVOICE_ISSUED`, `INVOICE_CANCELED`                                            |
+
+Creation and the corresponding status changes produce these events. Checkout completion also creates and transitions a payment; an approved subscription checkout activates its subscription. Due subscription billing creates a payment and emits `PAYMENT_CREATED`.
+
+The event type enum also defines `SUBSCRIPTION_RENEWED` and `INVOICE_REJECTED`, but current services do not emit them. Customer and product changes do not currently emit events.
+
+## Usage
+
+In the web app, open **Events** and search by event ID, type, or related resource ID. Open the event's **Actions** menu and select **Details** to inspect its payload. Resource detail screens also show their event history. To investigate a simulated payment, create and process a [payment](../payments/), then compare its event types and timestamps with the payment's status and the delivery history in **Webhooks**.
+
+For example, a `PAYMENT_CREATED` event stores the created payment as its `payload`. This fictional excerpt shows the shape returned by the Events API; IDs, timestamps, and values vary:
+
+```json
+{
+  "id": "evt_example",
+  "type": "PAYMENT_CREATED",
+  "resourceId": "pay_example",
+  "payload": {
+    "id": "pay_example",
+    "amountInCents": 2500,
+    "currency": "BRL",
+    "method": "PIX",
+    "status": "CREATED",
+    "customerId": null,
+    "description": "Fictional order",
+    "externalId": null,
+    "idempotencyKey": null,
+    "createdAt": "2026-01-01T12:00:00.000Z",
+    "updatedAt": "2026-01-01T12:00:00.000Z"
+  },
+  "createdAt": "2026-01-01T12:00:00.000Z"
+}
+```
+
+An `INVOICE_CREATED` event instead contains an invoice snapshot. For example, its `payload` includes the following fields:
+
+```json
+{
+  "id": "inv_example",
+  "status": "CREATED",
+  "customerId": "cus_example",
+  "paymentId": "pay_example",
+  "amountInCents": 2500,
+  "currency": "BRL",
+  "issuedAt": null,
+  "createdAt": "2026-01-01T12:01:00.000Z",
+  "updatedAt": "2026-01-01T12:01:00.000Z"
+}
+```
+
+A webhook delivery wraps the stored `payload` as `data`; see [Webhooks](../webhooks/) for the delivery format and inspection workflow.
+
+To retrieve an event, set `BASE_URL` to the API URL including its version prefix, without a trailing slash, and `EVENT_ID` to an ID from the Events screen. The event endpoints currently do not require an API key.
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl "${BASE_URL}/events/${EVENT_ID}"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(
+  `${process.env.BASE_URL}/events/${process.env.EVENT_ID}`,
+);
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.get(
+    f"{os.environ['BASE_URL']}/events/{os.environ['EVENT_ID']}",
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class GetEvent {
+    public static void main(String[] args) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/events/" + System.getenv("EVENT_ID")))
+            .GET()
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+For the complete API, see the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs); addresses depend on your [configuration](../configuration/).
+
+## Limitations
+
+Events describe Mockment's simulated operations, not real payment activity. Not every resource update generates an event. A replay preserves the original event ID, timestamp, and payload, so receivers should handle repeated deliveries of the same event.

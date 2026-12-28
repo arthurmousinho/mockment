@@ -39,7 +39,10 @@ export default defineConfig({
         { label: "Simulation", items: [] },
         {
           label: "Developer tools",
-          items: [{ label: "Webhooks", slug: "docs/webhooks" }],
+          items: [
+            { label: "Webhooks", slug: "docs/webhooks" },
+            { label: "Events", slug: "docs/events" },
+          ],
         },
         { label: "Project", items: [] },
       ],
