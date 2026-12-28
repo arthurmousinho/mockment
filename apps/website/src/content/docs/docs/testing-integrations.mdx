@@ -1,0 +1,123 @@
+---
+title: Testing integrations
+description: Test an application against Mockment's simulated payment workflows.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Purpose
+
+Use Mockment as a local payment dependency to exercise your application's integration without a payment provider or real transactions. Your application can create simulated resources through Mockment's API, receive events at its own webhook endpoint, and check its resulting behavior.
+
+## Capabilities
+
+Mockment supports explicit payment outcomes, checkout sessions, recurring payments, webhook deliveries, a virtual clock, and reusable simulation scenarios. These controls let you test both expected outcomes and failure handling. They do not automatically assert the state of your application: inspect your application's response, records, or interface as part of each test.
+
+## Usage
+
+### Set up the integration
+
+1. Follow [Installation](../installation/) and [Quickstart](../quickstart/) to start Mockment and create an API key. Configure your application to use the Mockment API URL, including the version prefix, as its payment service base URL. The standard local URL is `http://localhost:8080/api/v1`; use your actual [configuration](../configuration/).
+2. Configure your application's webhook receiver at an address reachable by the Mockment API. In **Webhooks**, register it for the events your integration handles and save the generated secret. Follow [Webhooks](../webhooks/) to verify signatures and inspect deliveries.
+3. Use fictional data and record the generated resource IDs. Use a distinct idempotency key for each new test payment; reusing one returns the existing payment.
+
+### Test successful and failed payments
+
+Have your application create a BRL 25.00 PIX payment using its normal integration flow. The payment starts `CREATED`. In **Payments**, select **Process**, then **Approve** from its **Actions** menu. Verify your application handles `PAYMENT_PROCESSING` and `PAYMENT_APPROVED` as intended, for example by updating a fictional order to its paid state only after approval. Check the payment's **Details** and [Events](../events/) against the result in your application.
+
+Repeat with a new payment, but select **Decline** after **Process**. Verify your application records or displays the declined outcome and does not treat the order as paid. A declined payment is a simulated business outcome; it does not by itself simulate a network timeout or a payment provider error. Subscribe to the relevant event types if your application reacts through webhooks.
+
+### Test checkout flows
+
+Have your application create a [checkout](../checkouts/) and open its returned `link`. Complete the session with an allowed method and an `APPROVED` outcome. Check that your application handles the checkout result and the associated approved payment. Repeat with a new checkout and a `DECLINED` outcome: Mockment still marks the checkout `COMPLETED`, while its payment is declined. Assert the payment outcome instead of treating completion alone as approval. You can also cancel an open checkout or test expiration as described below.
+
+### Test recurring payments and time-dependent behavior
+
+Create a fictional [customer](../customers/) and subscription through your integration. Create a checkout for the pending subscription and complete it with an approved outcome to activate it. Note its `nextBillingAt` value. Advance the virtual clock past that date using the web app's **Virtual clock** control; then inspect **Payments** and verify your application handles the resulting `PAYMENT_CREATED` event. Due billing creates a payment in `CREATED` status; process and approve or decline it separately if your test needs a final outcome.
+
+For an expiration test, create a checkout with an `expiresAt` later than the current virtual time. Advance beyond that time and verify the checkout becomes `EXPIRED` and your application handles the unavailable session. Advancing the clock processes due subscriptions and checkouts across the Mockment instance, so account for other test data when sharing it. Resetting the clock changes the time; it does not undo payments, events, or expired checkouts.
+
+For example, set `BASE_URL` to the API URL including its version prefix, without a trailing slash. The following request advances the shared virtual clock by one month and processes due tasks. The clock endpoint currently does not require an API key:
+
+<Tabs syncKey="http-client">
+  <TabItem label="cURL">
+
+```bash
+curl --request POST "${BASE_URL}/virtual-clock/advance" \
+  --header "Content-Type: application/json" \
+  --data '{"months":1}'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```javascript
+const response = await fetch(`${process.env.BASE_URL}/virtual-clock/advance`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ months: 1 }),
+});
+if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+console.log(await response.json());
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+
+response = requests.post(
+    f"{os.environ['BASE_URL']}/virtual-clock/advance",
+    json={"months": 1},
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+  </TabItem>
+  <TabItem label="Java">
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class AdvanceClock {
+    public static void main(String[] args) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(System.getenv("BASE_URL") + "/virtual-clock/advance"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("{\"months\":1}"))
+            .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+            .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException("Request failed: " + response.statusCode());
+        }
+        System.out.println(response.body());
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The response includes counts of processed subscriptions, created payments, and expired checkouts. The interval needed depends on the subscription's next billing date and the current virtual time; inspect both rather than assuming one month always crosses the boundary.
+
+### Test webhook handling
+
+Use the endpoint **Test** action to check connectivity and signature verification, then trigger an actual subscribed event using a payment or checkout. Confirm your application verifies the signature and applies the event correctly; inspect the attempt in **Webhooks**. To test duplicate handling, replay the event from **Events** or retry a completed delivery, then verify your application does not apply the same business effect twice. Mockment records attempts but does not automatically retry failures. See [Webhooks](../webhooks/) for payloads and a local receiver example.
+
+### Run a repeatable scenario
+
+In **Simulations**, select **New Scenario**. Add **Create payment**, **Process payment**, and **Approve payment** steps; connect the created payment ID to the ID inputs of the later steps. Use fictional amount, currency, and method values, save the scenario, and select **Run** from its actions. Inspect each step's input, output, and error in the run view, then verify the resulting events or webhooks produced the expected state in your application. Create a separate scenario with **Decline payment** for the failure path. Scenarios run Mockment operations; they do not invoke your application's test assertions.
+
+For exhaustive API details, use the local [Scalar reference](http://localhost:4200/scalar-api-doc) or [Swagger reference](http://localhost:8080/api/v1/docs).
+
+## Limitations
+
+Mockment simulates payment activity and does not transfer money or contact a payment provider. Its statuses, events, signatures, and retry behavior may differ from a production gateway. Test your application's behavior against the actual provider separately. Virtual-time changes and scenario runs alter shared local data; resetting time or rerunning a scenario does not roll back earlier results.
